@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://c6gai7018x2ec"]
+
+[ext_resource type="Script" uid="uid://7ldsw3qwk77s" path="res://scripts/background_grid.gd" id="1_grid"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
+
+[node name="Main" type="Node2D" unique_id=183219061]
+
+[node name="BackgroundGrid" type="Node2D" parent="." unique_id=468640176]
+script = ExtResource("1_grid")
+
+[node name="Player" parent="." unique_id=1711067863 instance=ExtResource("2_player")]
+
+[node name="Enemy" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(300, 200)

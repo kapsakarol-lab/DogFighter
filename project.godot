@@ -11,8 +11,14 @@ config_version=5
 [application]
 
 config/name="Dogfighter Development"
-config/features=PackedStringArray("4.6", "GL Compatibility")
+run/main_scene="res://scenes/craft_select.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameState="*res://scripts/game_state.gd"
+Bands="*res://scenes/world_bands.tscn"
 
 [physics]
 
