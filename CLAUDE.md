@@ -21,6 +21,12 @@ Be very blunt about what elements of the design are going to be hard to make wor
 - Prefer composition and small scenes over deep inheritance. 
 - Comment the _why_, not the _what_
 
+#Git workflow# 
+This project is developed from cloud sessions. The cloud container is ephemeral and gets wiped after inactivity — the ONLY thing that survives between sessions is whatever has been committed and pushed to GitHub. Local disk state, uncommitted edits, and anything not pushed simply disappears.
+- Commit and push after every meaningfully complete step, not just at the end of a session. Don't let more than one working feature/fix sit uncommitted.
+- Never end a session (or go quiet for a while) with uncommitted or unpushed work sitting in the container.
+- If asked to "check everything's saved," verify against the actual GitHub remote (git ls-remote / compare local HEAD to origin), not just local git status — local state alone doesn't prove anything survived.
+
 
 #Session state (last updated after the session that built combat + depth ring)#
 
