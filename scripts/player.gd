@@ -17,6 +17,7 @@ extends Area2D
 var stats: CraftStats  # loaded from the CSV in _ready — see craft_stats.gd / craft_stats_loader.gd
 var flight: FlightController
 var bullet_speed: float = 0.0  # computed once in _ready — fastest craft's top speed + bullet_speed_margin
+var hit_points: int = 3  # initialized from stats.hit_points in _ready — same stat column enemies already use, so the player is just another craft with HP
 
 # Mirrored from `flight` each frame so external duck-typed reads
 # (enemy.gd, depth_ring.gd, etc. calling .get("altitude") / .get("current_band"))
@@ -33,6 +34,7 @@ var _climb_input: float = 0.0  # -1..1, same pattern as _turn_input: S=+1 (climb
 @onready var debug_label: Label = $CanvasLayer/DebugLabel
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var depth_ring: DepthRing = $DepthRing
+@onready var hp_label: Label = $HPLabel
 
 
 func _ready() -> void:
@@ -40,12 +42,14 @@ func _ready() -> void:
 	if GameState.selected_craft_id != "":
 		craft_id = GameState.selected_craft_id
 	stats = CraftStatsLoader.load_craft(craft_stats_path, craft_id)
+	hit_points = stats.hit_points
 	flight = FlightController.new(self, stats)
 	altitude = flight.altitude
 	current_band = flight.current_band
 	bullet_speed = CraftStatsLoader.get_fastest_top_speed(craft_stats_path) + bullet_speed_margin
 	area_entered.connect(_on_area_entered)
 	_spawn_visual()  # also sets the collision shape's radius and scales the depth ring to match
+	hp_label.top_level = true  # follow position only, never rotate — same reasoning as enemy.gd's nose/tail labels
 
 
 # Craft appearance is a separate scene per craft_id (via stats.visual_scene_path),
@@ -91,6 +95,7 @@ func _physics_process(delta: float) -> void:
 	altitude = flight.altitude
 	current_band = flight.current_band
 	throttle_gear = flight.throttle_gear
+	_check_bullet_collisions()
 
 
 func _process(_delta: float) -> void:
@@ -99,6 +104,8 @@ func _process(_delta: float) -> void:
 	debug_label.text = "Gear %d/%d   Target %.0f px/s   Actual %.0f px/s (%.1f ft/s)   Alt %.0f   Band %d   Pos (%.0f, %.0f) px   Pos (%.1f, %.1f) ft" % [
 		throttle_gear + 1, stats.throttle_speeds.size(), stats.throttle_speeds[throttle_gear], velocity.length(), speed_fps, altitude, current_band, global_position.x, global_position.y, pos_ft.x, pos_ft.y
 	]
+	hp_label.text = str(hit_points)
+	hp_label.global_position = global_position + Vector2(0, -40)
 
 
 func apply_impulse(force: Vector2) -> void:
@@ -109,17 +116,43 @@ func apply_impulse(force: Vector2) -> void:
 # mean contact if the two craft are in different bands — they're passing
 # through different slices of sky that only happen to project to the same
 # screen position. Band stays a plain int comparison, not a physics layer.
+# Bullets are handled separately by _check_bullet_collisions, not here.
 func _on_area_entered(area: Area2D) -> void:
 	if area is Enemy:
 		var enemy := area as Enemy
 		if enemy.current_band == current_band:
-			_die()
+			_take_hit()
 	elif area is Island:
 		var island := area as Island
 		if island.current_band == current_band:
 			# Placeholder so contact is at least visible while the real
 			# consequence (damage? bounce? landing?) is still undecided.
 			print("Player touched island at band %d" % island.current_band)
+
+
+# Same reasoning as enemy.gd's _check_bullet_collisions: a bullet is the
+# fastest, thinnest thing in the game, so relying on the area_entered signal
+# risked exactly what got reported — a bullet passing clean through a target
+# at a matching band without the engine's discrete broadphase ever catching
+# the overlap. Checked every frame by actual distance instead.
+func _check_bullet_collisions() -> void:
+	for node in get_tree().get_nodes_in_group("bullets"):
+		var bullet := node as Bullet
+		if bullet.faction != "enemy" or bullet.band != current_band:
+			continue
+		var combined_radius: float = (collision_shape.shape as CircleShape2D).radius + bullet.collision_radius
+		if global_position.distance_to(bullet.global_position) <= combined_radius:
+			bullet.queue_free()
+			_take_hit()
+			break  # this bullet is consumed — no need to keep scanning for it
+
+
+# Same rule as enemy.gd's _take_hit: any same-band contact costs 1 HP,
+# whether it's a bullet or physically running into another craft.
+func _take_hit() -> void:
+	hit_points -= 1
+	if hit_points <= 0:
+		_die()
 
 
 func _die() -> void:
@@ -147,6 +180,7 @@ func _fire_nose_gun() -> void:
 		bullet.rotation = rotation
 		bullet.speed = bullet_speed
 		bullet.band = current_band
+		bullet.faction = "player"
 		get_parent().add_child(bullet)
 
 

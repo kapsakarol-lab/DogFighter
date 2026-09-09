@@ -1,6 +1,6 @@
 id,display_name,turn_rate_deg,throttle_speeds,engine_accel,drag,turn_drag,starting_altitude,dive_rate,climb_angle_deg,dive_speed_gain,dive_gain_growth_rate,dive_max_speed_multiplier,velocity_realign_rate,agility_reference_speed,visual_scene,sprite_unscaled_width,sprite_screen_fraction,hitbox_radius,hit_points,avoidance_radius,avoidance_strength,steering_gain
-red_baron,Red Baron,120,150|300|450,600,1,1.5,5000,60,20,900,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,3,100,1,4
-sky_devil,Sky Devil,120,112.5|225|337.5|450|562.5,600,1,1.5,5000,60,20,900,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,3,100,1,4
-dreadnought,Dreadnought,120,97.5|195|292.5,600,1,1.5,5000,60,20,900,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,3,100,1,4
-tail_gunner,Tail Gunner,120,150|300|450,600,1,1.5,5000,60,20,900,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,3,100,1,4
-enemy_fighter,Enemy Fighter,120,150|300|450,600,1,1.5,5000,60,20,900,1.2649,2,180,450,res://scenes/craft_visuals/enemy_visual.tscn,34,0.05,20,3,100,1,4
+red_baron,Red Baron,120,172.5|345|517.5|690|862.5,600,1,1.5,5000,60,20,675,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,10,100,1,4
+sky_devil,Sky Devil,120,129.4|258.8|388.1|517.5|646.9|776.3|905.6,600,1,1.5,5000,60,20,675,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,10,100,1,4
+dreadnought,Dreadnought,120,112.1|224.3|336.4|448.5|560.6,600,1,1.5,5000,60,20,675,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,10,100,1,4
+tail_gunner,Tail Gunner,120,172.5|345|517.5|690|862.5,600,1,1.5,5000,60,20,675,1.2649,2,180,450,res://scenes/craft_visuals/standard_visual.tscn,34,0.05,20,10,100,1,4
+enemy_fighter,Enemy Fighter,120,135|270|405,600,1,1.5,5000,60,20,675,1.2649,2,180,450,res://scenes/craft_visuals/enemy_visual.tscn,34,0.05,20,3,160,3,4
