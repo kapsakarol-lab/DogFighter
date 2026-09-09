@@ -74,22 +74,36 @@ static func _row_to_stats(header: PackedStringArray, row: PackedStringArray) -> 
 				stats.turn_drag = value.to_float()
 			"starting_altitude":
 				stats.starting_altitude = value.to_float()
-			"climb_rate":
-				stats.climb_rate = value.to_float()
 			"dive_rate":
 				stats.dive_rate = value.to_float()
-			"climb_speed_cost":
-				stats.climb_speed_cost = value.to_float()
-			"climb_min_speed_fraction":
-				stats.climb_min_speed_fraction = value.to_float()
+			"climb_angle_deg":
+				stats.climb_angle_deg = value.to_float()
 			"dive_speed_gain":
 				stats.dive_speed_gain = value.to_float()
 			"dive_gain_growth_rate":
 				stats.dive_gain_growth_rate = value.to_float()
 			"dive_max_speed_multiplier":
 				stats.dive_max_speed_multiplier = value.to_float()
+			"velocity_realign_rate":
+				stats.velocity_realign_rate = value.to_float()
+			"agility_reference_speed":
+				stats.agility_reference_speed = value.to_float()
 			"visual_scene":
 				stats.visual_scene_path = value
+			"sprite_unscaled_width":
+				stats.sprite_unscaled_width = value.to_float()
+			"sprite_screen_fraction":
+				stats.sprite_screen_fraction = value.to_float()
+			"hitbox_radius":
+				stats.hitbox_radius = value.to_float()
+			"hit_points":
+				stats.hit_points = value.to_int()
+			"avoidance_radius":
+				stats.avoidance_radius = value.to_float()
+			"avoidance_strength":
+				stats.avoidance_strength = value.to_float()
+			"steering_gain":
+				stats.steering_gain = value.to_float()
 	return stats
 
 

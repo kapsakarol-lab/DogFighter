@@ -1,4 +1,5 @@
 extends Node2D
+class_name DepthRing
 
 # Purely cosmetic depth cue — reads the parent craft's altitude/band and
 # draws a ring of streaks around it. Climbing: the ring starts wide and
@@ -7,6 +8,10 @@ extends Node2D
 # idea in reverse. Deliberately decoupled from the band-delta sprite-scaling
 # system planned in the design doc (§17) — this never touches scale, only
 # draws lines, so it can't interfere with that later.
+#
+# Also draws the current band as a plain number — bundled in here rather
+# than a separate node because this is already the exact plumbing that
+# problem needs: position synced to the craft, rotation intentionally not.
 
 @export var streak_count: int = 16
 @export var max_radius: float = 90.0
@@ -15,6 +20,8 @@ extends Node2D
 @export var climb_color: Color = Color(0.43, 0.66, 0.91, 0.9)
 @export var dive_color: Color = Color(0.91, 0.54, 0.29, 0.9)
 @export var flash_duration: float = 0.35
+@export var band_font_size: int = 18
+@export var band_text_color: Color = Color(1, 1, 1, 0.95)
 
 var _owner_craft: Node2D
 var _initialized: bool = false  # baseline is captured on the first _process, not _ready — see note below
@@ -87,3 +94,7 @@ func _draw() -> void:
 		var flash_color: Color = climb_color if _flash_was_climb else dive_color
 		flash_color.a = (_flash_time / flash_duration) * 0.9
 		draw_circle(Vector2.ZERO, burst_radius, flash_color)
+
+	var band: int = Bands.get_band(_last_altitude)
+	var font: Font = ThemeDB.fallback_font
+	draw_string(font, Vector2(-20, 6), str(band), HORIZONTAL_ALIGNMENT_CENTER, 40, band_font_size, band_text_color)

@@ -3,8 +3,11 @@
 [ext_resource type="Script" uid="uid://7ldsw3qwk77s" path="res://scripts/background_grid.gd" id="1_grid"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="3_enemy"]
+[ext_resource type="Script" path="res://scripts/test_manager.gd" id="4_test_manager"]
+[ext_resource type="Script" path="res://scripts/island_field.gd" id="5_island_field"]
 
 [node name="Main" type="Node2D" unique_id=183219061]
+script = ExtResource("4_test_manager")
 
 [node name="BackgroundGrid" type="Node2D" parent="." unique_id=468640176]
 script = ExtResource("1_grid")
@@ -13,3 +16,23 @@ script = ExtResource("1_grid")
 
 [node name="Enemy" parent="." instance=ExtResource("3_enemy")]
 position = Vector2(300, 200)
+
+[node name="Enemy2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(500, 350)
+
+[node name="Enemy3" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(150, 450)
+
+[node name="IslandField" type="Node2D" parent="."]
+script = ExtResource("5_island_field")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="AnnouncementLabel" type="Label" parent="CanvasLayer"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 48
+text = "Test Completed"

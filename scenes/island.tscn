@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/island.gd" id="1_island"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_island"]
+size = Vector2(64, 64)
+
+[node name="Island" type="Area2D"]
+script = ExtResource("1_island")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_island")
+
+[node name="BandLabel" type="Label" parent="."]
+offset_left = -24.0
+offset_top = -10.0
+offset_right = 24.0
+offset_bottom = 10.0
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "50.0"
