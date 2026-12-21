@@ -1,0 +1,479 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/world_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/waystation.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/island.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/vent_island.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/mountain.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/ruin.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/storm.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/merchant_airship.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/war_zeppelin.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/dragon.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/enemy_patrol.tscn" id="11"]
+
+[node name="WorldMap" type="Node2D"]
+script = ExtResource("1")
+title = "Free flight"
+blurb = "The whole game on the main map. See how high you can get."
+random_encounters = true
+scatter_rocks = 420
+
+[node name="BaseCamp" parent="." instance=ExtResource("2")]
+position = Vector2(0, 0)
+altitude = 5000.0
+title = "Base Camp"
+radius = 520.0
+peak = 260.0
+shape_number = 1
+
+[node name="WaystationA" parent="." instance=ExtResource("2")]
+position = Vector2(2790, 2330)
+altitude = 6300.0
+title = "Waystation A"
+radius = 420.0
+peak = 0.0
+shape_number = 2
+
+[node name="WaystationB" parent="." instance=ExtResource("2")]
+position = Vector2(-2060, 3560)
+rotation = 5.49779
+altitude = 7800.0
+title = "Waystation B"
+radius = 460.0
+peak = 120.0
+shape_number = 3
+
+[node name="WaystationC" parent="." instance=ExtResource("2")]
+position = Vector2(-3800, 60)
+rotation = 0.7854
+altitude = 9300.0
+title = "Waystation C"
+radius = 380.0
+peak = 120.0
+shape_number = 4
+
+[node name="WaystationD" parent="." instance=ExtResource("2")]
+position = Vector2(-1300, -3880)
+rotation = 2.35619
+altitude = 10900.0
+title = "Waystation D"
+radius = 460.0
+peak = 120.0
+shape_number = 5
+
+[node name="WaystationE" parent="." instance=ExtResource("2")]
+position = Vector2(3240, -2360)
+altitude = 12400.0
+title = "Waystation E"
+radius = 380.0
+peak = 200.0
+shape_number = 6
+
+[node name="WaystationF" parent="." instance=ExtResource("2")]
+position = Vector2(3270, 2400)
+rotation = 1.5708
+altitude = 14000.0
+title = "Waystation F"
+radius = 420.0
+peak = 0.0
+shape_number = 7
+
+[node name="WaystationG" parent="." instance=ExtResource("2")]
+position = Vector2(-1400, 3790)
+rotation = 3.14159
+altitude = 15600.0
+title = "Waystation G"
+radius = 380.0
+peak = 0.0
+shape_number = 8
+
+[node name="WaystationH" parent="." instance=ExtResource("2")]
+position = Vector2(-2750, 50)
+rotation = 5.49779
+altitude = 18600.0
+title = "Waystation H"
+radius = 420.0
+peak = 120.0
+shape_number = 9
+
+[node name="WaystationI" parent="." instance=ExtResource("2")]
+position = Vector2(-1960, -2760)
+altitude = 22400.0
+title = "Waystation I"
+radius = 420.0
+peak = 0.0
+shape_number = 10
+
+[node name="WaystationJ" parent="." instance=ExtResource("2")]
+position = Vector2(2700, -2540)
+rotation = 3.92699
+altitude = 27500.0
+title = "Waystation J"
+radius = 460.0
+peak = 0.0
+shape_number = 11
+
+[node name="Island1" parent="." instance=ExtResource("5")]
+position = Vector2(-410, -2080)
+altitude = 5650.0
+title = "Island 1"
+radius = 220.0
+peak = 420.0
+shape_number = 12
+
+[node name="Island2" parent="." instance=ExtResource("4")]
+position = Vector2(-3640, -770)
+altitude = 6450.0
+title = "Island 2"
+radius = 220.0
+peak = 0.0
+shape_number = 13
+hot_vent = true
+
+[node name="Island3" parent="." instance=ExtResource("3")]
+position = Vector2(-80, -3660)
+altitude = 7100.0
+title = "Island 3"
+radius = 170.0
+peak = 80.0
+shape_number = 14
+
+[node name="Island4" parent="." instance=ExtResource("5")]
+position = Vector2(-1580, 460)
+altitude = 7750.0
+title = "Island 4"
+radius = 420.0
+peak = 320.0
+shape_number = 15
+
+[node name="Island5" parent="." instance=ExtResource("5")]
+position = Vector2(1210, 3860)
+altitude = 8200.0
+title = "Island 5"
+radius = 280.0
+peak = 320.0
+shape_number = 16
+
+[node name="Island6" parent="." instance=ExtResource("4")]
+position = Vector2(1660, -1540)
+altitude = 8700.0
+title = "Island 6"
+radius = 170.0
+peak = 0.0
+shape_number = 17
+hot_vent = true
+
+[node name="Island7" parent="." instance=ExtResource("5")]
+position = Vector2(-4480, 1240)
+altitude = 9400.0
+title = "Island 7"
+radius = 280.0
+peak = 320.0
+shape_number = 18
+
+[node name="Island8" parent="." instance=ExtResource("3")]
+position = Vector2(-3710, 3940)
+altitude = 10250.0
+title = "Island 8"
+radius = 340.0
+peak = 180.0
+shape_number = 19
+
+[node name="Island9" parent="." instance=ExtResource("5")]
+position = Vector2(3970, 700)
+altitude = 10600.0
+title = "Island 9"
+radius = 220.0
+peak = 420.0
+shape_number = 20
+
+[node name="Island10" parent="." instance=ExtResource("4")]
+position = Vector2(-100, 2270)
+altitude = 11500.0
+title = "Island 10"
+radius = 280.0
+peak = 0.0
+shape_number = 21
+hot_vent = true
+
+[node name="Island11" parent="." instance=ExtResource("5")]
+position = Vector2(1980, 2420)
+altitude = 11950.0
+title = "Island 11"
+radius = 170.0
+peak = 420.0
+shape_number = 22
+
+[node name="Island12" parent="." instance=ExtResource("5")]
+position = Vector2(-4650, -3180)
+altitude = 12500.0
+title = "Island 12"
+radius = 280.0
+peak = 320.0
+shape_number = 23
+
+[node name="Island13" parent="." instance=ExtResource("3")]
+position = Vector2(-770, -550)
+altitude = 13350.0
+title = "Island 13"
+radius = 220.0
+peak = 80.0
+shape_number = 24
+
+[node name="Island14" parent="." instance=ExtResource("4")]
+position = Vector2(5050, 220)
+altitude = 13600.0
+title = "Island 14"
+radius = 280.0
+peak = 0.0
+shape_number = 25
+hot_vent = true
+
+[node name="Island15" parent="." instance=ExtResource("3")]
+position = Vector2(-5130, -540)
+altitude = 14350.0
+title = "Island 15"
+radius = 420.0
+peak = 180.0
+shape_number = 26
+
+[node name="Island16" parent="." instance=ExtResource("3")]
+position = Vector2(670, -1540)
+altitude = 15150.0
+title = "Island 16"
+radius = 340.0
+peak = 180.0
+shape_number = 27
+
+[node name="Island17" parent="." instance=ExtResource("5")]
+position = Vector2(2000, 4750)
+altitude = 15700.0
+title = "Island 17"
+radius = 420.0
+peak = 320.0
+shape_number = 28
+
+[node name="Island18" parent="." instance=ExtResource("5")]
+position = Vector2(2930, 3800)
+altitude = 17000.0
+title = "Island 18"
+radius = 170.0
+peak = 420.0
+shape_number = 29
+
+[node name="Island19" parent="." instance=ExtResource("4")]
+position = Vector2(-4390, 4270)
+altitude = 18000.0
+title = "Island 19"
+radius = 420.0
+peak = 0.0
+shape_number = 30
+hot_vent = true
+
+[node name="Island20" parent="." instance=ExtResource("3")]
+position = Vector2(-6010, 250)
+altitude = 19250.0
+title = "Island 20"
+radius = 280.0
+peak = 80.0
+shape_number = 31
+
+[node name="Island21" parent="." instance=ExtResource("5")]
+position = Vector2(-80, 5220)
+altitude = 20300.0
+title = "Island 21"
+radius = 420.0
+peak = 420.0
+shape_number = 32
+
+[node name="Island22" parent="." instance=ExtResource("5")]
+position = Vector2(3760, -1960)
+altitude = 20750.0
+title = "Island 22"
+radius = 280.0
+peak = 420.0
+shape_number = 33
+
+[node name="Island23" parent="." instance=ExtResource("4")]
+position = Vector2(160, -2080)
+altitude = 22450.0
+title = "Island 23"
+radius = 280.0
+peak = 0.0
+shape_number = 34
+hot_vent = true
+
+[node name="Island24" parent="." instance=ExtResource("3")]
+position = Vector2(-1320, -5320)
+altitude = 23450.0
+title = "Island 24"
+radius = 170.0
+peak = 80.0
+shape_number = 35
+
+[node name="Island25" parent="." instance=ExtResource("3")]
+position = Vector2(2630, -320)
+altitude = 24050.0
+title = "Island 25"
+radius = 420.0
+peak = 180.0
+shape_number = 36
+
+[node name="Ruin26" parent="." instance=ExtResource("6")]
+position = Vector2(410, 920)
+altitude = 26050.0
+title = "Ruin 26"
+radius = 220.0
+peak = 320.0
+shape_number = 37
+
+[node name="Ruin27" parent="." instance=ExtResource("6")]
+position = Vector2(2710, 790)
+altitude = 28900.0
+title = "Ruin 27"
+radius = 170.0
+peak = 0.0
+shape_number = 38
+hot_vent = true
+
+[node name="Ruin28" parent="." instance=ExtResource("6")]
+position = Vector2(70, -1740)
+altitude = 30000.0
+title = "Ruin 28"
+radius = 280.0
+peak = 420.0
+shape_number = 39
+
+[node name="Ruin29" parent="." instance=ExtResource("6")]
+position = Vector2(1770, 2880)
+altitude = 32300.0
+title = "Ruin 29"
+radius = 420.0
+peak = 420.0
+shape_number = 40
+
+[node name="Ruin30" parent="." instance=ExtResource("6")]
+position = Vector2(-2250, 1420)
+altitude = 34500.0
+title = "Ruin 30"
+radius = 220.0
+peak = 420.0
+shape_number = 41
+
+[node name="Ruin31" parent="." instance=ExtResource("6")]
+position = Vector2(-3410, 2810)
+altitude = 37050.0
+title = "Ruin 31"
+radius = 220.0
+peak = 0.0
+shape_number = 42
+hot_vent = true
+
+[node name="Ruin32" parent="." instance=ExtResource("6")]
+position = Vector2(-2560, -1070)
+altitude = 38150.0
+title = "Ruin 32"
+radius = 420.0
+peak = 320.0
+shape_number = 43
+
+[node name="Ruin33" parent="." instance=ExtResource("6")]
+position = Vector2(5350, 2740)
+altitude = 43750.0
+title = "Ruin 33"
+radius = 280.0
+peak = 180.0
+shape_number = 44
+
+[node name="Ruin34" parent="." instance=ExtResource("6")]
+position = Vector2(5540, -860)
+altitude = 47000.0
+title = "Ruin 34"
+radius = 420.0
+peak = 0.0
+shape_number = 45
+hot_vent = true
+
+[node name="Ruin35" parent="." instance=ExtResource("6")]
+position = Vector2(-1190, 2810)
+altitude = 50550.0
+title = "Ruin 35"
+radius = 170.0
+peak = 420.0
+shape_number = 46
+
+[node name="Ruin36" parent="." instance=ExtResource("6")]
+position = Vector2(-1400, -1770)
+altitude = 57950.0
+title = "Ruin 36"
+radius = 280.0
+peak = 420.0
+shape_number = 47
+
+[node name="Airship" parent="." instance=ExtResource("8")]
+position = Vector2(1200, -2600)
+altitude = 5600.0
+high_altitude = 11500.0
+
+[node name="Airship2" parent="." instance=ExtResource("8")]
+position = Vector2(-3000, 900)
+altitude = 10500.0
+high_altitude = 19000.0
+
+[node name="Airship3" parent="." instance=ExtResource("8")]
+position = Vector2(1500, 3200)
+altitude = 18000.0
+high_altitude = 33000.0
+
+[node name="Storm" parent="." instance=ExtResource("7")]
+position = Vector2(3000, 2400)
+altitude = 6900.0
+
+[node name="Storm2" parent="." instance=ExtResource("7")]
+position = Vector2(-4200, -2500)
+altitude = 10100.0
+
+[node name="Storm3" parent="." instance=ExtResource("7")]
+position = Vector2(2600, -4600)
+altitude = 13700.0
+
+[node name="Storm4" parent="." instance=ExtResource("7")]
+position = Vector2(-2600, 5000)
+altitude = 17300.0
+
+[node name="Storm5" parent="." instance=ExtResource("7")]
+position = Vector2(4800, 900)
+altitude = 20900.0
+
+[node name="WarZeppelin" parent="." instance=ExtResource("9")]
+position = Vector2(-4800, 4200)
+altitude = 11600.0
+
+[node name="Dragon" parent="." instance=ExtResource("10")]
+position = Vector2(3800, -5200)
+altitude = 16500.0
+
+[node name="Patrol" parent="." instance=ExtResource("11")]
+position = Vector2(2600, 1500)
+altitude = 5900.0
+enemy = "scout"
+how_many = 2
+
+[node name="Patrol2" parent="." instance=ExtResource("11")]
+position = Vector2(-1500, 3800)
+altitude = 8300.0
+enemy = "fighter"
+how_many = 2
+
+[node name="Patrol3" parent="." instance=ExtResource("11")]
+position = Vector2(-3600, -3600)
+altitude = 11200.0
+enemy = "gunner"
+how_many = 1
+
+[node name="Patrol4" parent="." instance=ExtResource("11")]
+position = Vector2(900, -4300)
+altitude = 14800.0
+enemy = "ace"
+how_many = 1

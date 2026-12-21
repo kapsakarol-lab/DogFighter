@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/map_marker.gd" id="1"]
+
+[node name="Storm" type="Node2D"]
+script = ExtResource("1")
+kind = "storm"
+altitude = 9000.0
