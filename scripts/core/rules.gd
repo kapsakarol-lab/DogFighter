@@ -12,7 +12,8 @@ extends Node
 @export var armstrong_limit: float = 63000.0  ## Absolute roof of the world.
 
 @export_group("Flight")
-@export var gravity: float = 58.0  ## Real gravity is 32. Higher = climbing costs more speed and diving gives more. This is THE "weight" dial.
+@export var gravity: float = 70.0  ## Real gravity is 32. Higher = climbing costs more speed and diving gives more. This is THE "weight" dial.
+@export var engine_help_in_zoom: float = 0.08  ## Engine power left over while climbing steeper than the engine can really manage. Near 0 = a zoom climb is a one-off purchase. At 1 you could zoom for ever.
 @export var pitch_response: float = 2.6  ## How quickly the nose rises and falls. Lower = heavier.
 @export var overspeed_decay: float = 0.16  ## How fast speed gained in a dive leaks away once level. Lower = you keep it longer.
 @export var dive_speed_limit: float = 1.75  ## Dive speed cap, as a multiple of the craft's top speed.
@@ -39,7 +40,7 @@ extends Node
 @export var crash_grace_seconds: float = 1.6
 @export var fire_damage_per_second: float = 1.3
 @export var fire_spread_chance: float = 0.05  ## Per second.
-@export var dive_extinguish_speed: float = 1.25  ## Dive faster than this multiple of top speed to blow a fire out.
+@export var dive_extinguish_speed: float = 1.12  ## Dive faster than this multiple of top speed to blow a fire out.
 @export var dive_extinguish_seconds: float = 1.6
 
 @export_group("Fuel")

@@ -7,7 +7,7 @@ extends Node
 #   Phase 3  climbs above you and stoops.
 
 @export var segment_count: int = 26
-@export var segment_gap: float = 13.0
+@export var segment_gap: float = 14.0
 @export var fire_range: float = 330.0
 @export var fire_height: float = 75.0
 @export var fire_damage_per_second: float = 13.0
@@ -46,9 +46,9 @@ class Segment extends WorldEntity:
 
 	func _draw() -> void:
 		if wings:
-			var reach: float = 40.0 + 13.0 * cos(beat)
+			var reach: float = 62.0 + 20.0 * cos(beat)
 			for side in [-1.0, 1.0]:
-				var membrane := PackedVector2Array([Vector2(8, side * 4), Vector2(17, side * reach * 0.55), Vector2(4, side * reach), Vector2(-9, side * reach * 0.74), Vector2(-13, side * reach * 0.45), Vector2(-20, side * 6)])
+				var membrane := PackedVector2Array([Vector2(12, side * 4), Vector2(26, side * reach * 0.55), Vector2(6, side * reach), Vector2(-14, side * reach * 0.74), Vector2(-16, side * reach * 0.45), Vector2(-28, side * 6)])
 				draw_colored_polygon(membrane, Color("7d2f33").lightened(0.12 * sin(beat) + 0.1))
 				for tip in [2, 3, 4]:
 					draw_line(Vector2(6, side * 5), membrane[tip], Color("3a1a20"), 1.4)
@@ -80,7 +80,7 @@ func _ready() -> void:
 	for i in segment_count:
 		var part := Segment.new()
 		var t: float = float(i) / segment_count
-		part.size = lerpf(9.5, 2.6, t) * (0.8 + 0.5 * sin(PI * minf(t * 2.2, 1.0)))
+		part.size = lerpf(12.5, 3.2, t) * (0.8 + 0.5 * sin(PI * minf(t * 2.2, 1.0)))
 		part.tone = Color("3f7a5a").lerp(Color("2b4f52"), t)
 		part.wings = i == 5
 		part.is_tail = i == segment_count - 1
@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 	if now != _last_phase:
 		_last_phase = now
 		Game.say("It breathes fire!" if now == 2 else "It climbs to stoop on you!", Game.BAD)
-	craft.flight.gear = now
+	craft.flight.gear = mini(now + 1, 3)
 	var distance: float = craft.pos.distance_to(player.pos)
 	var above: float = craft.altitude - player.altitude
 	if now == 3 and not _stooping:

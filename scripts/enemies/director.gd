@@ -5,6 +5,7 @@ extends Node
 
 @export var bounty_by_notoriety: PackedFloat32Array = [0.0, 0.01, 0.02, 0.04, 0.08, 0.15]  ## Fractions of a run's income (R).
 @export var encounters_on: bool = true
+@export var relentless: bool = false  ## Enemies never lose track of you or wander off. On in levels that end when cleared.
 
 var waiting_patrols: Array[MapMarker] = []  # placed on the map, asleep until you are near
 var _next: float = 14.0
@@ -45,7 +46,7 @@ func _share_turns(delta: float) -> void:
 
 func _forget_stragglers() -> void:
 	var body: WorldEntity = Game.subject()
-	if body == null:
+	if body == null or relentless:
 		return
 	for craft in Game.crafts:
 		var pilot := craft.get_node_or_null("Pilot") as AiPilot
@@ -113,6 +114,8 @@ func spawn_one(row: Dictionary, at: Vector2, height: float, heading: float) -> C
 	craft.notoriety = int(row["notoriety"])
 	craft.title = row["name"]
 	var pilot := AiPilot.new()
+	if relentless:
+		pilot.notice_range = 100000.0
 	pilot.name = "Pilot"
 	pilot.skill = row["skill"]
 	craft.add_child(pilot)

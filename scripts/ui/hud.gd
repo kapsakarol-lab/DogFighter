@@ -41,7 +41,7 @@ func _text(at: Vector2, text: String, size_px: int, color: Color, align: Horizon
 		at.x -= width
 	elif align == HORIZONTAL_ALIGNMENT_CENTER:
 		at.x -= width * 0.5
-	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, 5, Color(0.08, 0.07, 0.09, 0.75))
+	draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, 5, Color(0.08, 0.07, 0.09, 0.75 * color.a))
 	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, color)
 
 
@@ -152,7 +152,7 @@ func _draw_craft_gauges(craft: Craft) -> void:
 		draw_rect(Rect2(tank.position, Vector2(tank.size.x * craft.fuel, tank.size.y)), RED if craft.fuel < 0.2 else GREEN)
 		_text(Vector2(264, y - 8), "FUEL", 16, Color(PAPER, 0.85))
 	if craft.stats.burst_kind != "none":
-		_text(Vector2(264, y - 32), "%s x%d  [Shift]" % ["ROCKET" if craft.stats.burst_kind == "rocket" else "TOW", craft.bursts_left], 18, AMBER if craft.bursts_left > 0 else Color(PAPER, 0.4))
+		_text(Vector2(264, y - 32), "%s x%d  [C]" % ["ROCKET" if craft.stats.burst_kind == "rocket" else "TOW", craft.bursts_left], 18, AMBER if craft.bursts_left > 0 else Color(PAPER, 0.4))
 	if craft.flight.stalled:
 		_text(Vector2(size.x * 0.5, size.y * 0.66), "STALL", 40, RED, HORIZONTAL_ALIGNMENT_CENTER)
 	elif _rock_ahead(craft):

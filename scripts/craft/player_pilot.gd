@@ -49,5 +49,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_E:
 			craft.flight.shift_gear(1)
 			Sounds.play("click")
-		KEY_SHIFT:
+		KEY_C:
 			craft.use_burst()

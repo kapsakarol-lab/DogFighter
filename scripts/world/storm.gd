@@ -77,11 +77,11 @@ func setup(at: Vector2, height: float) -> void:
 	pos = at
 	altitude = height
 	_drift = Vector2.from_angle(randf() * TAU) * drift_speed
-	for i in 34:
+	for i in mini(int(34.0 * pow(size / 850.0, 2.0)), 110):
 		var lump := Lump.new()
 		lump.pos = at + Vector2.from_angle(randf() * TAU) * size * sqrt(randf())
 		lump.altitude = height + randf_range(-half_height, half_height)
-		lump.size = randf_range(120, 260)
+		lump.size = randf_range(90, 230)
 		lump.tone = Color(0.23, 0.25, 0.32, 0.8).lerp(Color(0.46, 0.5, 0.58, 0.8), randf())
 		add_child(lump)
 

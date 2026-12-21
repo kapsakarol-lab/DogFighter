@@ -53,7 +53,8 @@ func _build(title: String, body: String, can_resume: bool) -> void:
 	if can_resume:
 		var resume: Button = Look.button("Keep flying", _resume)
 		page.add_child(resume)
-		resume.grab_focus.call_deferred()
+		if title == "Paused":  # after a fight, a stray Space should not close this
+			resume.grab_focus.call_deferred()
 		page.add_child(Look.button("Stick: %s" % ("W climbs, S dives" if Game.invert_climb else "S climbs, W dives"), func() -> void:
 			Game.invert_climb = not Game.invert_climb
 			show_pause()))

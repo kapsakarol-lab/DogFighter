@@ -29,6 +29,7 @@ static func all() -> Array[Dictionary]:
 # Put everything on the map into the sky, then the player.
 static func begin(sky: SkyWorld) -> void:
 	var map: WorldMap = sky.map
+	sky.director.relentless = map.end_when_cleared
 	sky.director.encounters_on = map.random_encounters
 	Game.money += map.extra_money
 	for id in map.starting_gear:

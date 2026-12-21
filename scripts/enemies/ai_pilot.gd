@@ -95,8 +95,10 @@ func _choose_state(target: Craft) -> void:
 		_go(PATROL)
 		return
 	if state == FLEE:
+		if _state_time > 9.0 and craft.damage.average_usefulness("engine") > 0.2:
+			_go(PERCH)  # got away, thought better of it
 		return
-	if craft.notoriety < 4 and craft.faction == "bandit" and (craft.damage.total_left() < 0.4 or craft.damage.average_usefulness("engine") < 0.2):
+	if craft.notoriety < 4 and craft.faction == "bandit" and _state_time > 4.0 and (craft.damage.total_left() < 0.4 or craft.damage.average_usefulness("engine") < 0.2):
 		_go(FLEE)
 		return
 	if state == EVADE:

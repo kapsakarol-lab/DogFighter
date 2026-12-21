@@ -13,7 +13,7 @@ blurb = "Fly down the chevrons and press R when they turn green. The shop is sto
 extra_money = 900
 
 [node name="PlayerStart" parent="." instance=ExtResource("2")]
-position = Vector2(-2700, 250)
+position = Vector2(-2700, 60)
 altitude = 5500.0
 
 [node name="Waystation" parent="." instance=ExtResource("3")]

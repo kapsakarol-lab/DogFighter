@@ -5,6 +5,7 @@ extends Node
 var _log: Dictionary = {"alt_min": INF, "alt_max": 0.0, "speed_max": 0.0, "states": {}, "first_kill": -1.0}
 var _limit: float
 var _craft: Craft
+var _started: bool = false
 
 
 func _ready() -> void:
@@ -25,7 +26,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if Game.sky == null or Game.sky.vitals == null:
 		return
-	if _craft == null:
+	if not _started:
+		_started = true
 		_craft = Game.player
 		var old: Node = _craft.get_node("Pilot")
 		_craft.remove_child(old)

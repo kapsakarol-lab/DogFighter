@@ -15,7 +15,7 @@ var _swing: float = 0.0
 var _ground: Island = null
 var _traffic_clock: float = 1.5
 var _facing: float = 0.0
-var _hail_lock: float = 0.0
+var _hail_lock: float = 1.0  # a moment to get clear before you can grab anything
 
 
 func hints() -> Array[String]:

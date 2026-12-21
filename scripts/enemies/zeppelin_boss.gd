@@ -7,7 +7,7 @@ extends Node
 @export var gun_range: float = 820.0
 @export var guns_see_above: float = 55.0  ## The guns cannot aim at anything higher than this over the spine.
 @export var guns_see_below: float = 420.0
-@export var gun_interval: float = 0.3
+@export var gun_interval: float = 0.36
 @export var gun_spread: float = 0.09
 @export var circle_radius: float = 1300.0
 @export var alert_range: float = 1500.0

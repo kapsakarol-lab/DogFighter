@@ -95,7 +95,7 @@ func _rebuild() -> void:
 			_tab = tab_name
 			_rebuild())
 		if tab_name == _tab:
-			tab.add_theme_stylebox_override("normal", tab.get_theme_stylebox("pressed"))
+			tab.add_theme_stylebox_override("normal", Look.theme().get_stylebox("pressed", "Button"))
 		tabs.add_child(tab)
 
 	var scroll := ScrollContainer.new()
@@ -117,8 +117,7 @@ func _rebuild() -> void:
 
 	var leave: Button = Look.button(_leave_text(), _leave)
 	leave.custom_minimum_size.y = 46
-	page.add_child(leave)
-	leave.grab_focus()
+	page.add_child(leave)  # not focused: a pilot still pressing Space must not take off again by accident
 
 
 func _leave_text() -> String:

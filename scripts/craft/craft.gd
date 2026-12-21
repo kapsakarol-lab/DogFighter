@@ -285,6 +285,7 @@ func destroy() -> void:
 	if _is_gone:
 		return
 	_is_gone = true
+	Game.crafts.erase(self)  # at once, so nobody shoots at, rams or steals a wreck
 	lost.emit(self)
 	var wreck := Wreck.new()
 	wreck.setup_from(self)

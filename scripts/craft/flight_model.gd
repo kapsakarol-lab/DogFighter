@@ -88,7 +88,10 @@ func _fly_wing(delta: float, altitude: float, turn_input: float, climb_input: fl
 	if stats.kind == "glider":
 		target = maxf(stats.gears[0], motor)
 	if speed < target:
-		speed += stats.engine_accel * engine_power * clampf((target - speed) / (stats.top_speed() * 0.22), 0.0, 1.0) * delta
+		# In a steep climb the engine is already busy holding the honest climb, so
+		# the rest of the height has to be paid for out of speed.
+		var zooming: float = smoothstep(0.0, 0.06, sin(pitch) - maxf(sustained, 0.0))
+		speed += stats.engine_accel * engine_power * lerpf(1.0, Rules.engine_help_in_zoom, zooming) * clampf((target - speed) / (stats.top_speed() * 0.22), 0.0, 1.0) * delta
 	else:
 		speed -= (speed - target) * Rules.overspeed_decay * delta
 	speed += boost * delta
