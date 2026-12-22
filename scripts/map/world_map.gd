@@ -29,6 +29,13 @@ extends Node2D
 @export var scatter_number: int = 1911  ## Same number, same rocks. Change it to deal a new hand.
 
 
+# Lets you press F6 on a map in the editor and fly it straight away.
+func _ready() -> void:
+	if not Engine.is_editor_hint() and get_tree().current_scene == self:
+		Game.level_path = scene_file_path
+		get_tree().change_scene_to_file.call_deferred("res://scenes/sky.tscn")
+
+
 func shows(height: float) -> bool:
 	return height >= show_from and height <= show_to
 

@@ -3,6 +3,8 @@ extends Node
 # A boss made out of the altitude system itself. Its body follows its head
 # through three dimensions, so you can read its climbs and dives along its spine.
 #   Phase 1  bites, and only at your own height: change height to dodge.
+#            It rears (eyes flare, "It lunges!"), charges, overshoots, and is
+#            then winded. That winded moment is when you get to be the cat.
 #   Phase 2  breathes fire ahead of it, over about a band and a half.
 #   Phase 3  climbs above you and stoops.
 
@@ -14,7 +16,15 @@ extends Node
 @export var fire_seconds: float = 1.7
 @export var fire_rest: float = 3.6
 @export var stoop_height: float = 430.0
-@export var alert_range: float = 1900.0
+@export var alert_range: float = 2800.0
+@export_group("Lunge")
+@export var lunge_from: float = 420.0  ## Starts a lunge when you are this close and roughly ahead of it.
+@export var lunge_warning_seconds: float = 0.7
+@export var lunge_seconds: float = 1.1
+@export var lunge_speed: float = 560.0
+@export var lunge_turn: float = 0.35  ## Share of its turning it keeps while lunging. Lower = easier to sidestep.
+@export var winded_seconds: float = 3.2  ## Slow and clumsy afterwards. Your chance.
+@export var lunge_rest: float = 4.0  ## Shortest wait between recovering and the next lunge.
 
 var craft: Craft
 var home: Vector2
@@ -27,6 +37,10 @@ var _announced: bool = false
 var _last_phase: int = 1
 var _wander: float = 0.0
 var _breath_clock: float = 0.0
+var _lunge_state: int = READY
+var _lunge_clock: float = 0.0
+
+enum { READY, REARING, LUNGING, WINDED, RESTING }
 
 
 class Segment extends WorldEntity:
@@ -121,8 +135,46 @@ func _process(delta: float) -> void:
 		_steer(lead, player.altitude + player.vertical_speed * 0.4, distance)
 		if _stooping and above < -20.0:
 			_stooping = false
-	if now >= 2:
+	_lunge(player, delta, distance)
+	if now >= 2 and _lunge_state != WINDED:
 		_breathe(player, delta)
+
+
+# Same-speed tail chases go on for ever, so the dragon has to spend something.
+func _lunge(player: Craft, delta: float, distance: float) -> void:
+	_lunge_clock -= delta
+	var forward: Vector2 = Vector2.from_angle(craft.flight.heading)
+	match _lunge_state:
+		READY:
+			if distance < lunge_from and absf(forward.angle_to(player.pos - craft.pos)) < 0.5:
+				_next_lunge_step(REARING, lunge_warning_seconds)
+				Game.say("It rears back! Change height!", Game.BAD)
+		REARING:
+			craft.airframe.flash = 0.5 + 0.5 * sin(_lunge_clock * 30.0)
+			if _lunge_clock <= 0.0:
+				_next_lunge_step(LUNGING, lunge_seconds)
+		LUNGING:
+			craft.flight.speed = move_toward(craft.flight.speed, lunge_speed, 900.0 * delta)
+			craft.turn_input *= lunge_turn
+			craft.climb_input *= lunge_turn
+			if _lunge_clock <= 0.0:
+				_next_lunge_step(WINDED, winded_seconds)
+				Game.say("It is winded. Get behind it!", Game.GOOD)
+		WINDED:
+			craft.flight.gear = 0
+			craft.flight.speed = move_toward(craft.flight.speed, craft.stats.gears[0], 260.0 * delta)
+			craft.turn_input *= 0.4
+			craft.climb_input = 0.0
+			if _lunge_clock <= 0.0:
+				_next_lunge_step(RESTING, lunge_rest)
+		RESTING:
+			if _lunge_clock <= 0.0:
+				_lunge_state = READY
+
+
+func _next_lunge_step(step: int, seconds: float) -> void:
+	_lunge_state = step
+	_lunge_clock = seconds
 
 
 func _steer(spot: Vector2, height: float, distance: float = 420.0) -> void:
