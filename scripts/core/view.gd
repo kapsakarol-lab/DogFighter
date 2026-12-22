@@ -12,9 +12,9 @@ extends Node
 signal camera_moved  # everything visible repositions itself when this fires
 
 @export_group("Camera")
-@export var view_width_ft: float = 1500.0  ## Feet of sky across the screen, at your own height. The mouse wheel changes this while flying.
+@export var view_width_ft: float = 1725.0  ## Feet of sky across the screen, at your own height. The mouse wheel changes this while flying.
 @export var narrowest_view_ft: float = 700.0  ## How far the wheel can zoom in...
-@export var widest_view_ft: float = 2600.0  ## ...and out.
+@export var widest_view_ft: float = 3000.0  ## ...and out.
 @export var camera_height: float = 600.0  ## Lower = more dramatic depth, higher = flatter.
 @export var altitude_lag: float = 0.6  ## Seconds the camera trails your climbs and dives. You visibly rise toward it and drop away from it.
 @export var look_ahead_seconds: float = 0.45
@@ -26,9 +26,10 @@ signal camera_moved  # everything visible repositions itself when this fires
 # is seen through a magnifying glass. See lens.gd for the drawing of it.
 @export_group("Lens")
 @export var lens_on: bool = true  ## L switches it while flying.
-@export var lens_view_width_ft: float = 800.0  ## Inside the lens things are as big as if the screen were only this many feet wide. Lower = bigger plane.
-@export_range(0.1, 0.48) var lens_radius: float = 0.27  ## Size of the circle, as a share of screen height.
-@export_range(0.1, 0.9) var lens_flat_share: float = 0.35  ## The inner part with even magnification. Between it and the ring the picture squeezes down to the outside scale, so nothing is hidden behind the edge.
+@export var lens_view_width_ft: float = 720.0  ## Inside the lens things are as big as if the screen were only this many feet wide. Lower = bigger plane.
+@export_range(1.05, 6.0) var lens_margin: float = 1.4  ## Size of the circle compared with your craft. 1.4 = a little bigger than the craft, whichever craft it is.
+@export var lens_pilot_ft: float = 13.0  ## The craft-sized allowance for a pilot in free fall.
+@export_range(0.1, 0.9) var lens_flat_share: float = 0.8  ## The inner part with even magnification. Between it and the ring the picture squeezes down to the outside scale, so nothing is hidden behind the edge.
 
 @export_group("Fading")
 @export var fade_above_start: float = 70.0  ## Terrain higher above you than this turns see-through...
@@ -41,6 +42,7 @@ var cam_alt: float = 5000.0  # the altitude the camera considers "level"; trails
 var subject: Node2D = null  # whoever the camera follows: a Craft, or a Faller after bailing out
 var screen_size: Vector2 = Vector2(1280, 720)
 var _width: float = 0.0  # view_width_ft, eased, so the wheel glides
+var _lens_reach: float = 20.0  # feet from the middle of the craft to its furthest tip, eased
 var _look: Vector2 = Vector2.ZERO
 var _zoom: float = 1.0
 var _shake: float = 0.0
@@ -56,6 +58,7 @@ func snap_to(new_subject: Node2D) -> void:
 	cam_pos = subject.pos
 	cam_alt = subject.altitude
 	_width = view_width_ft
+	_lens_reach = _wanted_lens_reach()
 	_look = Vector2.ZERO
 
 
@@ -70,6 +73,7 @@ func _process(delta: float) -> void:
 		var look_target: Vector2 = (subject.velocity * look_ahead_seconds).limit_length(look_ahead_max)
 		_look = _look.lerp(look_target, 1.0 - exp(-2.2 * delta))
 		cam_pos = subject.pos + _look
+		_lens_reach = lerpf(_lens_reach, _wanted_lens_reach(), 1.0 - exp(-6.0 * delta))
 		cam_alt = lerpf(cam_alt, subject.altitude, 1.0 - exp(-delta / maxf(altitude_lag, 0.01)))
 		var zoom_target: float = 1.0 + speed_zoom * clampf(speed / speed_for_full_zoom, 0.0, 1.0)
 		_zoom = lerpf(_zoom, zoom_target, 1.0 - exp(-1.5 * delta))
@@ -112,7 +116,19 @@ func lens_center() -> Vector2:
 
 
 func lens_radius_px() -> float:
-	return screen_size.y * lens_radius
+	return minf(_lens_reach * lens_margin * pixels_per_foot() * lens_power(), screen_size.y * 0.45)
+
+
+# What the circle has to fit around: the craft, and its tow balloon if it has one up.
+func _wanted_lens_reach() -> float:
+	var craft := subject as Craft
+	if craft == null:
+		return lens_pilot_ft
+	var reach: float = craft.reach_ft()
+	for balloon in TowBalloon.flying:
+		if balloon.craft == craft:
+			reach = maxf(reach, balloon.pos.distance_to(craft.pos) + balloon.radius)
+	return reach
 
 
 # Distance from the lens centre: seen -> plain, as shares of the radius. The

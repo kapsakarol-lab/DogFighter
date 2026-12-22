@@ -168,7 +168,7 @@ func _draw_craft_gauges(craft: Craft) -> void:
 		if "bombs" in craft.stats.weapons:
 			lines.append("Right click or F  drop bombs      Mouse  aims the turrets")
 		for i in lines.size():
-			_text(Vector2(size.x * 0.5, size.y - 74 + i * 26), lines[i], 21, Color(PAPER, clampf(_help_time * 0.5, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER)
+			_text(Vector2(size.x * 0.5, size.y - 22 - (lines.size() - 1 - i) * 26), lines[i], 21, Color(PAPER, clampf(_help_time * 0.5, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _rock_ahead(craft: Craft) -> bool:

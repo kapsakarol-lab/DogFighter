@@ -14,7 +14,7 @@ Claude decided so the build could continue. Overrule any of them.
 | Enemies take turns attacking | Six at once was unreadable |
 | Wind does not push planes, only balloons | Drift made aiming feel broken. There is a dial for it in Rules |
 
-| You see 1,500 ft of sky, not the doc's 600 | You said planes came out of nowhere. A magnifier keeps your own plane at a readable size |
+| You see 1,725 ft of sky, not the doc's 600 | You said planes came out of nowhere. A magnifier keeps your own plane at a readable size |
 | The magnifier squeezes the picture at its rim | A plain magnifying glass hides a band of sky behind its edge, and enemies would vanish in it. The price is that planes look squashed for a moment as they cross |
 | Hanging from the tow balloon, you can swing the nose with A and D but not steer | You choose where you dive off when it lets go. Shots can pop the balloon |
 

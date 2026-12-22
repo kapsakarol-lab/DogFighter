@@ -76,8 +76,9 @@ The red ring around a patrol is how close you must come before it appears.
 | Enemy types and where they appear | `data/enemies.csv` | |
 | Shop items and prices | `data/upgrades.csv` | |
 
-The magnifier around your plane is in View, under **Lens**: how big the circle is,
-how much it magnifies, and how much of it is flat. **View Width Ft** is how much sky
+The magnifier around your plane is in View, under **Lens**. **Lens Margin** is how
+much bigger the circle is than your craft, and a lower **Lens View Width Ft**
+magnifies more. **View Width Ft** is how much sky
 you see. The wheel changes it only until you close the game, so once you find a
 width you like, type it there.
 

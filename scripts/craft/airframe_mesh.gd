@@ -20,6 +20,9 @@ const DARK := Color("33302e")
 static var _cache: Dictionary = {}
 
 
+var _reach: float = -1.0  # worked out once, on demand
+
+
 static func get_model(model: String, main: Color, accent: Color) -> AirframeMesh:
 	var key: String = "%s %s %s" % [model, main.to_html(), accent.to_html()]
 	if not _cache.has(key):
@@ -28,6 +31,13 @@ static func get_model(model: String, main: Color, accent: Color) -> AirframeMesh
 		mesh.flap.resize(mesh.points.size())
 		_cache[key] = mesh
 	return _cache[key]
+
+
+func reach(lean: float) -> float:
+	if _reach < 0.0:
+		for p in points:
+			_reach = maxf(_reach, Vector2(p.x, p.y - p.z * lean).length())
+	return _reach
 
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:

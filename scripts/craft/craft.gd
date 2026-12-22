@@ -94,6 +94,11 @@ func _exit_tree() -> void:
 	Game.crafts.erase(self)
 
 
+# Middle to furthest tip as drawn, so the magnifier can fit any craft.
+func reach_ft() -> float:
+	return airframe.mesh.reach(balloon_lean if stats.kind == "balloon" else 0.0)
+
+
 func half_height() -> float:
 	return radius if stats.kind == "airship" else 17.0
 

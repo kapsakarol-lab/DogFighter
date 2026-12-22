@@ -338,6 +338,16 @@ func _test_lens() -> void:
 		in_order = in_order and eye.distance_to(center) > last
 		last = eye.distance_to(center)
 	check("lens and back again lands on the same spot", View.lens_active() and worst < 0.5, worst)
+	var fits: bool = true
+	for id in ["gyrocopter", "dreadnought", "glider"]:
+		var other: Craft = await empty_sky(id)
+		await frames(30)
+		var tip: Vector2 = View.seen(other.pos + Vector2(other.reach_ft(), 0), other.altitude) - View.lens_center()
+		fits = fits and tip.length() < View.lens_radius_px() * 0.85 and tip.length() > View.lens_radius_px() * 0.6
+	check("the lens fits each craft snugly", fits)
+	p = await empty_sky("red_baron")
+	await frames(10)
+	center = View.lens_center()
 	check("the lens hides nothing at its edge", in_order)
 	var ahead: Vector2 = View.seen(p.pos + Vector2.from_angle(0.4) * 150.0, p.altitude) - center
 	var width: float = View.view_width_ft
