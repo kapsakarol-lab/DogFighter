@@ -20,6 +20,9 @@ var stalled: bool = false
 var turn_rate_now: float = 0.0
 var vertical_speed: float = 0.0
 var velocity: Vector2 = Vector2.ZERO
+var _flip_age: float = -1.0  # below 0 = not flipping
+var _flip_up: float = -1.0
+var _flip_speed: float = 0.0
 
 # Set each frame by the craft: 1 = healthy. Damage, cold and upgrades act here.
 var engine_power: float = 1.0
@@ -27,8 +30,12 @@ var turn_power_left: float = 1.0
 var turn_power_right: float = 1.0
 var control: float = 1.0
 var pull: float = 0.0  # a broken wing drags you to one side
+var nod: float = 0.0  # -1..1, the nose heaving by itself with the tail shot away
 var lift: float = 0.0  # ft/s of free climb: vents, tow balloons, holed envelopes (negative)
 var boost: float = 0.0  # extra ft/s^2 from a rocket
+var flip_angle: float = 0.0  # how far through a flip the nose has gone, for drawing only
+var flip_roll: float = 0.0  # and how far it has rolled back upright
+var flip_rest: float = 0.0  # seconds until it can flip again
 var hoisted: bool = false  # hanging by the tail from a tow balloon
 var motor: float = 0.0  # balloons and gliders only: propeller speed fitted as an upgrade
 
@@ -45,9 +52,14 @@ func shift_gear(step: int) -> void:
 
 # Moves one frame and returns the change as (x, y, altitude).
 func step(delta: float, altitude: float, turn_input: float, climb_input: float) -> Vector3:
+	flip_rest = maxf(flip_rest - delta, 0.0)
+	if is_flipping():
+		_flip(delta)
+		return Vector3(velocity.x, velocity.y, vertical_speed) * delta
 	if hoisted:
 		_hang(delta, turn_input)
 		return Vector3(velocity.x, velocity.y, vertical_speed) * delta
+	climb_input = clampf(climb_input + nod, -1.0, 1.0)
 	match stats.kind:
 		"balloon":
 			_fly_balloon(delta, altitude, turn_input, climb_input)
@@ -142,6 +154,56 @@ func _fly_balloon(delta: float, altitude: float, turn_input: float, climb_input:
 	velocity = velocity.lerp(drift, 1.0 - exp(-stats.grip * delta))
 	speed = velocity.length()
 	track = velocity.angle()
+
+
+func is_flipping() -> bool:
+	return _flip_age >= 0.0
+
+
+func can_flip() -> bool:
+	return stats.flip_seconds > 0.0 and flip_rest <= 0.0 and not is_flipping() and not hoisted and not stalled
+
+
+# Head over heels: half a loop, then a roll upright, and you are going back the
+# way you came. Nose over drops you under whoever is behind. Over the top costs
+# speed instead, and needs enough of it.
+func start_flip(over_the_top: bool) -> bool:
+	if not can_flip():
+		return false
+	_flip_up = 1.0 if over_the_top and speed > climb_speed_needed() else -1.0
+	_flip_age = 0.0
+	_flip_speed = speed
+	return true
+
+
+func climb_speed_needed() -> float:
+	return maxf(stats.climb_speed(), stats.stall_speed * 1.4)
+
+
+func _flip(delta: float) -> void:
+	_flip_age += delta
+	var share: float = minf(_flip_age / stats.flip_seconds, 1.0)
+	var angle: float = PI * share
+	velocity = Vector2.from_angle(track) * _flip_speed * cos(angle)
+	vertical_speed = _flip_up * Rules.flip_height * PI / (2.0 * stats.flip_seconds) * sin(angle)
+	flip_angle = _flip_up * angle
+	flip_roll = PI * smoothstep(1.0 - Rules.flip_roll_share, 1.0, share)
+	pitch = lerpf(pitch, 0.0, 1.0 - exp(-6.0 * delta))
+	bank = lerpf(bank, 0.0, 1.0 - exp(-6.0 * delta))
+	if share < 1.0:
+		return
+	# Upside down and backwards, rolled over, is simply the other way round, so
+	# the picture does not jump when the flip hands back to normal flying.
+	heading = wrapf(heading + PI, -PI, PI)
+	track = wrapf(track + PI, -PI, PI)
+	flip_angle = 0.0
+	flip_roll = 0.0
+	_flip_age = -1.0
+	flip_rest = Rules.flip_rest_seconds
+	# Height and speed are one currency here too.
+	var energy: float = _flip_speed * _flip_speed - 2.0 * Rules.gravity * Rules.flip_height * _flip_up
+	speed = maxf(sqrt(maxf(energy, 0.0)) * Rules.flip_speed_kept, stats.stall_speed * 1.1)
+	velocity = Vector2.from_angle(track) * speed
 
 
 # On the tow balloon: nose down, tail up, no wings to steer with. Like the hot air

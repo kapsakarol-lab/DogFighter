@@ -52,6 +52,9 @@ class Segment extends WorldEntity:
 	var is_tail: bool = false
 	var hurt: float = 0.0
 
+	func _init() -> void:
+		add_to_group("replayed")
+
 	func sync_view() -> void:
 		super()
 		rotation = turn

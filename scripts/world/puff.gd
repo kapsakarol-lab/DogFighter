@@ -58,6 +58,7 @@ static func _jitter(amount: float) -> Vector2:
 
 func _ready() -> void:
 	alive += 1
+	Game.sky.replay.note_spark(self)
 	tree_exited.connect(func() -> void: alive -= 1)
 
 

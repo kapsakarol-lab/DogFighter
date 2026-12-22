@@ -8,9 +8,6 @@ extends Node2D
 @export var terrace_step: float = 26.0  ## Height between hill slices. Smaller = smoother, slower to draw.
 @export var strip_length: float = 460.0
 @export var strip_width: float = 54.0
-@export var corridor_length: float = 950.0
-@export var corridor_width: float = 130.0
-@export var corridor_height: float = 190.0
 @export var vent_height: float = 2300.0
 @export var vent_radius: float = 80.0  ## Keep this narrow: hard to sit in is the point.
 @export var vent_lift: float = 95.0
@@ -88,18 +85,30 @@ func strip_end() -> Vector2:
 	return pos + Vector2.from_angle(strip_heading) * strip_length * 0.5
 
 
-# An alignment check, not a dexterity check: right place, right height, right way round.
+# Whether you are somewhere you could land from. Not a test of nerves: the craft
+# flies itself down. LandingPath then checks there is a way that hits nothing.
 func can_land(craft: Craft) -> bool:
 	if kind != "waystation":
 		return false
 	var above: float = craft.altitude - altitude
-	if above < 0.0 or above > corridor_height:
+	if above < 0.0:
 		return false
 	if craft.stats.kind == "balloon":
-		return craft.pos.distance_to(pos) < radius
-	var local: Vector2 = (craft.pos - strip_start()).rotated(-strip_heading)
-	return local.x > -corridor_length and local.x < strip_length * 0.4 and absf(local.y) < corridor_width \
-		and absf(angle_difference(craft.flight.heading, strip_heading)) < deg_to_rad(38.0)
+		return above < Rules.landing_overhead_height and craft.pos.distance_to(pos) < radius * 1.4
+	if above > 30.0 and above < Rules.landing_overhead_height and craft.pos.distance_to(pos) < Rules.landing_overhead_radius:
+		return true
+	return _in_cone(craft, above, strip_heading) or _in_cone(craft, above, strip_heading + PI)
+
+
+func _in_cone(craft: Craft, above: float, down: float) -> bool:
+	var local: Vector2 = (craft.pos - pos).rotated(-down)
+	var out: float = -local.x - strip_length * 0.5  # feet still to go to the strip
+	if out > Rules.landing_cone_length or out < -strip_length * 0.4:
+		return false
+	var far: float = maxf(out, 0.0)
+	return absf(local.y) < Rules.landing_width + far * Rules.landing_width_growth \
+		and above < Rules.landing_height + far * Rules.landing_height_growth \
+		and absf(angle_difference(craft.flight.heading, down)) < deg_to_rad(lerpf(Rules.landing_turn_near_deg, Rules.landing_turn_far_deg, far / Rules.landing_cone_length))
 
 
 # --- Hot vents ---------------------------------------------------------------
@@ -228,6 +237,7 @@ func _paint_strip(l: IslandLayer) -> void:
 		l.draw_rect(Rect2(-half.x + 30 + i * 47, -2, 26, 4), Color(1, 1, 1, 0.75))
 	for i in 5:
 		l.draw_rect(Rect2(-half.x + 6, -21 + i * 9.5, 18, 5), Color.WHITE)
+		l.draw_rect(Rect2(half.x - 24, -21 + i * 9.5, 18, 5), Color.WHITE)
 	l.draw_set_transform(Vector2.ZERO)
 
 

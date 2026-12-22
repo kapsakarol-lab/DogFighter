@@ -32,12 +32,20 @@ func _draw() -> void:
 	var body: WorldEntity = Game.subject()
 	if body == null or (Game.sky.input_locked and Game.sky.riding == null) or Game.sky.storm_over(body):
 		return
+	if Game.sky.landing != null and Game.sky.riding == null:
+		_draw_way_down(Game.sky.landing)
 	for craft in Game.crafts:
 		if craft == body or craft.stats.id == "merchant" and craft.pos.distance_to(body.pos) > 3000.0:
 			continue
 		_mark(craft, body)
 	if is_instance_valid(Game.player) and "bombs" in Game.player.stats.weapons:
 		_draw_bomb_sight(Game.player)
+
+
+# The route the craft will fly if you press R now.
+func _draw_way_down(way: LandingPath) -> void:
+	for i in range(3, way.touchdown, 3):
+		draw_circle(View.seen(way.points[i], way.heights[i]), 2.6, Color(0.55, 1.0, 0.6, 0.6))
 
 
 func _mark(craft: Craft, body: WorldEntity) -> void:

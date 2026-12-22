@@ -34,6 +34,11 @@ var _hit_flash_from: Vector2 = Vector2.ZERO
 var _smoke_clock: float = 0.0
 var _wobble: float = 0.0
 var _is_gone: bool = false
+var pilot_aboard: bool = false  # still in it when it blew up
+
+
+func _init() -> void:
+	add_to_group("replayed")
 
 
 static func create(craft_id: String, new_faction: String, at: Vector2, height: float, heading: float = 0.0) -> Craft:
@@ -48,6 +53,8 @@ static func create(craft_id: String, new_faction: String, at: Vector2, height: f
 	craft.flight.track = heading
 	craft.velocity = Vector2.from_angle(heading) * craft.flight.speed
 	craft.damage = DamageModel.new(craft.stats)
+	var boss: bool = craft.stats.kind == "airship" or craft_id == "dragon"
+	craft.damage.toughen(Rules.player_health if new_faction == "player" else (Rules.boss_health if boss else Rules.enemy_health))
 	craft.bursts_left = craft.stats.burst_count
 	craft.radius = craft.stats.length_ft * (0.15 if craft.stats.kind == "airship" else 0.44)
 
@@ -143,7 +150,7 @@ func _process(delta: float) -> void:
 	damage.step(delta, flight.speed > stats.top_speed() * Rules.dive_extinguish_speed and flight.pitch < -0.2)
 	_trail_smoke(delta)
 	if damage.is_lost() and not _is_gone:
-		destroy()
+		destroy(true)
 
 
 # Turn broken sections into feelings at the stick.
@@ -152,12 +159,17 @@ func _apply_condition(delta: float) -> void:
 	var left: float = damage.average_usefulness("left_wing")
 	var right: float = damage.average_usefulness("right_wing")
 	flight.engine_power = damage.average_usefulness("engine") if fuel > 0.0 else 0.0
-	flight.turn_power_left = lerpf(0.35, 1.0, left)
-	flight.turn_power_right = lerpf(0.35, 1.0, right)
-	flight.pull = (left - right) * -0.22  # the weaker wing drops
+	# The weaker wing drops, so it always wants to turn that way, and fighting it is
+	# what you lose the strength for.
+	flight.turn_power_left = lerpf(0.35, 1.0, right)
+	flight.turn_power_right = lerpf(0.35, 1.0, left)
+	flight.pull = (left - right) * 0.22
 	flight.control = lerpf(0.3, 1.0, tail) * lerpf(0.35, 1.0, roughness)
 	_wobble = sin(Time.get_ticks_msec() * 0.006) * (1.0 - tail) * 0.35 if tail < 0.75 else 0.0
 	flight.lift = extra_lift
+	flight.nod = 0.0
+	if damage.has_player and stats.kind != "airship":
+		_apply_cripple()
 	if stats.kind != "airship" and damage.has_kind("envelope"):
 		# A torn balloon climbs less and less, then starts to fall.
 		flight.lift -= (1.0 - damage.average_usefulness("envelope")) * 62.0
@@ -170,6 +182,25 @@ func _apply_condition(delta: float) -> void:
 			Puff.fire(pos - Vector2.from_angle(flight.heading) * 15.0, altitude, 5.0)
 		else:
 			flight.lift += Rules.hoist_lift
+
+
+# Only you ever feel this: enemies are finished at this point.
+func _apply_cripple() -> void:
+	var left_gone: bool = damage.is_gone("left_wing")
+	var right_gone: bool = damage.is_gone("right_wing")
+	if left_gone != right_gone:
+		var side: float = 1.0 if right_gone else -1.0
+		flight.pull = Rules.lost_wing_pull * side
+		flight.turn_power_left = 0.6
+		flight.turn_power_right = 0.6
+	flight.lift -= Rules.lost_wing_sink * (int(left_gone) + int(right_gone))
+	if damage.is_gone("tail"):
+		var clock: float = Time.get_ticks_msec() * 0.001
+		_wobble = (sin(clock * 2.3) + 0.6 * sin(clock * 3.7)) * Rules.lost_tail_wobble * 0.65
+		flight.nod = sin(clock * 2.9) * Rules.lost_tail_wobble
+	if damage.is_gone("hull"):
+		flight.control *= Rules.lost_hull_control
+		flight.engine_power *= Rules.lost_hull_control
 
 
 func _burn_fuel(delta: float) -> void:
@@ -188,8 +219,16 @@ func _burn_fuel(delta: float) -> void:
 		Game.say("Out of fuel. You can still glide.", Game.BAD)
 
 
+# Returns false if this craft cannot, or not yet.
+func flip(over_the_top: bool) -> bool:
+	if carried or damage.is_crippled() or not flight.start_flip(over_the_top):
+		return false
+	Sounds.play_at("whoosh", pos, altitude)
+	return true
+
+
 func use_burst() -> void:
-	if bursts_left <= 0 or burst_time > 0.0:
+	if bursts_left <= 0 or burst_time > 0.0 or flight.is_flipping():
 		return
 	bursts_left -= 1
 	burst_time = 1.1 if stats.burst_kind == "rocket" else TowBalloon.TOW_SECONDS
@@ -298,11 +337,14 @@ func _trail_smoke(delta: float) -> void:
 			Puff.smoke(at, altitude, 0.45 if state == DamageModel.SMOKING else 0.85, 3.5)
 
 
-func destroy() -> void:
+# Without the pilot aboard, whoever was flying it is thrown clear and falls.
+func destroy(with_pilot: bool = false) -> void:
 	if _is_gone:
 		return
+	pilot_aboard = with_pilot
 	_is_gone = true
 	Game.crafts.erase(self)  # at once, so nobody shoots at, rams or steals a wreck
+	Game.sky.replay.note_loss(self)
 	lost.emit(self)
 	var wreck := Wreck.new()
 	wreck.setup_from(self)
@@ -316,7 +358,8 @@ func sync_view() -> void:
 	super()
 	airframe.rotation = flight.heading
 	airframe.bank = flight.bank
-	airframe.pitch = flight.pitch
+	airframe.pitch = flight.pitch + flight.flip_angle
+	airframe.flip_roll = flight.flip_roll
 	airframe.throttle = flight.engine_power
 	airframe.view_tilt = (pos - View.cam_pos) * (View.scale_at(altitude) / View.camera_height)
 	if stats.kind == "balloon":

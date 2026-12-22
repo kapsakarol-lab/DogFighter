@@ -5,6 +5,7 @@ extends Control
 @export var ribbon_feet: float = 1600.0  ## How much altitude the ribbon on the right shows at once.
 @export var ribbon_width: float = 92.0
 @export var message_seconds: float = 4.5
+@export var warning_flashes_per_second: float = 1.6
 
 const PAPER := Color("f3e6c4")
 const INK := Color("2a2320")
@@ -154,12 +155,16 @@ func _draw_craft_gauges(craft: Craft) -> void:
 		_text(Vector2(264, y - 8), "FUEL", 16, Color(PAPER, 0.85))
 	if craft.stats.burst_kind != "none":
 		_text(Vector2(264, y - 32), "%s x%d  [C]" % ["ROCKET" if craft.stats.burst_kind == "rocket" else "TOW", craft.bursts_left], 18, AMBER if craft.bursts_left > 0 else Color(PAPER, 0.4))
+	if craft.stats.flip_seconds > 0.0:
+		_text(Vector2(264, y - 56), "FLIP  [Right click]", 18, AMBER if craft.flight.can_flip() else Color(PAPER, 0.4))
 	if craft.flight.stalled:
 		_text(Vector2(size.x * 0.5, size.y * 0.66), "STALL", 40, RED, HORIZONTAL_ALIGNMENT_CENTER)
 	elif _rock_ahead(craft):
 		_text(Vector2(size.x * 0.5, size.y * 0.66), "PULL UP", 40, RED, HORIZONTAL_ALIGNMENT_CENTER)
-	if Game.sky.bail_held > 0.1:
-		_text(Vector2(size.x * 0.5, size.y * 0.72), "Hold X to bail out", 24, RED, HORIZONTAL_ALIGNMENT_CENTER)
+	if craft.damage.should_bail() and not craft.carried:
+		_draw_bail_warning(craft)
+	elif Game.sky.bail_held > 0.1:
+		_draw_bail_bar(size.y * 0.72)
 	if _help_time > 0.0:
 		var lines: Array[String] = ["A / D  turn      S  climb      W  dive", "Q / E  throttle      Click or Space  fire      Tab  damage report"]
 		if Game.invert_climb:
@@ -167,8 +172,32 @@ func _draw_craft_gauges(craft: Craft) -> void:
 		lines.append("Mouse wheel  see further or closer      L  magnifier on or off")
 		if "bombs" in craft.stats.weapons:
 			lines.append("Right click or F  drop bombs      Mouse  aims the turrets")
+		if craft.stats.flip_seconds > 0.0:
+			lines.append("Right click or F  flip and reverse      Hold %s too  go over the top" % ("W" if Game.invert_climb else "S"))
 		for i in lines.size():
 			_text(Vector2(size.x * 0.5, size.y - 22 - (lines.size() - 1 - i) * 26), lines[i], 21, Color(PAPER, clampf(_help_time * 0.5, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER)
+
+
+# It only ever warns. Jumping, and when, is up to the pilot.
+func _draw_bail_warning(craft: Craft) -> void:
+	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.001 * TAU * warning_flashes_per_second)
+	_vignette(Color(0.85, 0.05, 0.03, 0.2 + 0.4 * beat), 130.0)
+	var gone: PackedStringArray = []
+	for section in craft.damage.sections:
+		if section["hp"] <= 0.0:
+			gone.append(section["name"].to_upper())
+	var middle: float = size.x * 0.5
+	if not gone.is_empty():
+		_text(Vector2(middle, size.y * 0.2), "%s GONE" % " AND ".join(gone.slice(-2)), 26, PAPER, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(Vector2(middle, size.y * 0.2 + 48), "HOLD X TO BAIL OUT", 46, RED.lerp(Color.WHITE, beat * 0.7), HORIZONTAL_ALIGNMENT_CENTER)
+	if Game.sky.bail_held > 0.0:
+		_draw_bail_bar(size.y * 0.2 + 62)
+
+
+func _draw_bail_bar(y: float) -> void:
+	var box := Rect2(size.x * 0.5 - 110, y, 220, 10)
+	draw_rect(box.grow(3), Color(INK, 0.7))
+	draw_rect(Rect2(box.position, Vector2(box.size.x * clampf(Game.sky.bail_held / Game.sky.bail_hold_seconds, 0, 1), box.size.y)), RED)
 
 
 func _rock_ahead(craft: Craft) -> bool:

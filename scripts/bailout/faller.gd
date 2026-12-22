@@ -19,6 +19,10 @@ var _facing: float = 0.0
 var _hail_lock: float = 1.0  # a moment to get clear before you can grab anything
 
 
+func _init() -> void:
+	add_to_group("replayed")
+
+
 func hints() -> Array[String]:
 	if standing:
 		return ["Space   jump off"]
@@ -203,9 +207,10 @@ func _take_over(craft: Craft) -> void:
 	craft.stats.cargo_slots = 1
 	craft.stats.gun_damage *= 1.6  # you are a better shot than the last owner
 	craft.protected_time = 3.0
+	var tougher: float = 1.35 * Rules.player_health / Rules.enemy_health
 	for section in craft.damage.sections:
-		section["max"] *= 1.35
-		section["hp"] *= 1.35
+		section["max"] *= tougher
+		section["hp"] *= tougher
 	craft.airframe.setup(craft.stats.model, craft.colors()[0], craft.colors()[1])
 	craft.airframe.outline_color = Color(0.1, 0.09, 0.1, 0.9)
 	Game.sky.adopt_craft(craft)

@@ -13,6 +13,7 @@ extends Node2D
 var mesh: AirframeMesh
 var bank: float = 0.0
 var pitch: float = 0.0
+var flip_roll: float = 0.0  # radians, only during a flip
 var flap_amount: float = 0.0
 var throttle: float = 1.0
 var outline_color: Color = Color(0.1, 0.09, 0.1, 0.9)
@@ -38,7 +39,7 @@ func _draw() -> void:
 	if mesh == null:
 		return
 	var heading: float = global_rotation
-	var roll: float = bank * deg_to_rad(bank_angle_deg)
+	var roll: float = bank * deg_to_rad(bank_angle_deg) + flip_roll
 	# Roll about the nose axis (right wing down when turning right), then pitch.
 	var pose := Basis(Vector3(0, 1, 0), -pitch * pitch_exaggeration) * Basis(Vector3(1, 0, 0), -roll)
 	var source: PackedVector3Array = mesh.points

@@ -7,6 +7,10 @@ var shooter: Craft = null
 var _age: float = 0.0
 
 
+func _init() -> void:
+	add_to_group("replayed")
+
+
 # Where a bomb released now would be once it had dropped this far.
 static func landing_point(from: Craft, drop: float) -> Vector2:
 	var time: float = sqrt(maxf(drop, 0.0) * 2.0 / Rules.bomb_gravity)

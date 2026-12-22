@@ -11,7 +11,9 @@ const CONDITION_NAMES: Array[String] = ["Mint", "Weathered", "Damaged", "Smoking
 
 var sections: Array[Dictionary] = []
 var armour: float = 0.0
+var has_player: bool = false  # you get to nurse a wreck; other pilots give up at once
 var _dive_time: float = 0.0
+var _warned_for: float = 0.0  # seconds since the bail-out warning came on
 
 
 func _init(stats: CraftStats) -> void:
@@ -21,6 +23,12 @@ func _init(stats: CraftStats) -> void:
 		section["hp"] = section["max"]
 		section["fire"] = false
 		sections.append(section)
+
+
+func toughen(factor: float) -> void:
+	for section in sections:
+		section["max"] *= factor
+		section["hp"] *= factor
 
 
 static func condition(section: Dictionary) -> int:
@@ -69,6 +77,7 @@ func crash(amount: float, local_hit: Vector2) -> void:
 
 
 func step(delta: float, fast_dive: bool) -> void:
+	_warned_for = _warned_for + delta if should_bail() else 0.0
 	_dive_time = _dive_time + delta if fast_dive else 0.0
 	for section in sections:
 		if not section["fire"]:
@@ -114,17 +123,32 @@ func total_left() -> float:
 	return hp / full
 
 
-# A dead engine still glides. Losing a wing, the envelope, the hull or the tail does not.
+func is_gone(kind: String) -> bool:
+	return has_kind(kind) and average_usefulness(kind) <= 0.0
+
+
 func is_lost() -> bool:
+	if has_player:
+		return total_left() < Rules.blows_up_at and _warned_for > Rules.bail_warning_seconds
+	return is_crippled() or total_left() < 0.12
+
+
+func should_bail() -> bool:
+	return is_crippled() or total_left() < 0.25
+
+
+# A dead engine still glides. Without a wing, the envelope, the hull or the tail,
+# nobody can really fly it.
+func is_crippled() -> bool:
 	for kind in ["left_wing", "right_wing", "tail", "hull"]:
-		if has_kind(kind) and average_usefulness(kind) <= 0.0:
+		if is_gone(kind):
 			return true
 	var envelopes: Array[Dictionary] = sections.filter(func(s: Dictionary) -> bool: return s["kind"] == "envelope")
 	if envelopes.size() > 0:
 		var holed: int = envelopes.filter(func(s: Dictionary) -> bool: return s["hp"] <= 0.0).size()
 		if holed * 2 > envelopes.size() or holed == envelopes.size():
 			return true
-	return total_left() < 0.12
+	return false
 
 
 func worst_condition() -> int:

@@ -62,6 +62,14 @@ func snap_to(new_subject: Node2D) -> void:
 	_look = Vector2.ZERO
 
 
+# Put the camera somewhere by hand and redraw. Only the replay needs this.
+func stage(pos: Vector2, altitude: float, width: float) -> void:
+	cam_pos = pos
+	cam_alt = altitude
+	_width = width
+	camera_moved.emit()
+
+
 func add_shake(amount: float) -> void:
 	_shake = minf(_shake + amount, 1.0)
 

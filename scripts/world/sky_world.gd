@@ -3,7 +3,6 @@ extends Node2D
 # The flight scene. Builds the world, puts you in it, and handles the moments
 # when you stop simply flying: landing, docking, bailing out, the end of a run.
 
-@export var landing_seconds: float = 2.6
 @export var takeoff_seconds: float = 1.9
 @export var bail_hold_seconds: float = 0.7
 
@@ -14,7 +13,11 @@ var all_islands: Array[Island] = []
 var storms: Array[Storm] = []
 var vitals: Vitals
 var director: Director
+var replay: Replay
 var landed_at: Island = null
+var landing: LandingPath = null  # the way down from here, if there is one
+var _landing_now: LandingPath = null  # the one being flown
+var _landing_clock: float = 0.0
 var riding: Craft = null  # merchant airship giving us a lift
 var bail_held: float = 0.0
 var _island_clock: float = 0.0
@@ -37,6 +40,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	Game.start_run()
+	replay = Replay.new()
+	add_child(replay)
 	vitals = Vitals.new()
 	add_child(vitals)
 	director = Director.new()
@@ -124,6 +129,7 @@ func adopt_craft(craft: Craft) -> void:
 	pilot.name = "Pilot"
 	craft.add_child(pilot)
 	craft.lost.connect(_on_player_lost)
+	craft.damage.has_player = true
 	Game.player = craft
 	if is_instance_valid(Game.faller):
 		Game.faller.queue_free()
@@ -143,6 +149,12 @@ func _process(delta: float) -> void:
 	if body != null:
 		Game.highest = maxf(Game.highest, body.altitude)
 	_check_cleared(delta)
+	if _landing_now != null:
+		_fly_landing(delta)
+	_landing_clock -= delta
+	if _landing_clock <= 0.0:
+		_landing_clock = 0.15
+		_find_landing()
 	if riding != null:
 		_ride()
 	if is_instance_valid(Game.player) and not Game.player.carried and not input_locked:
@@ -172,18 +184,36 @@ func _check_cleared(delta: float) -> void:
 	_quiet_time = 0.0 if foes_left else _quiet_time + delta
 	if _quiet_time > 2.5 and is_instance_valid(Game.player):
 		_cleared = true
-		end_panel.show_cleared()
+		_show_cleared()
+
+
+func _show_cleared() -> void:
+	await _show_replay(replay.last_lost)
+	end_panel.show_cleared()
+
+
+func _show_replay(scene: Dictionary) -> void:
+	replay.play(scene)
+	if replay.playing:
+		await replay.finished
 
 
 # --- Landing and docking -----------------------------------------------------
 
+# The way down from here, or null. Worked out a few times a second, because the
+# prompt, the chevrons and the dotted line all ask for it every frame.
 func landable_island() -> Island:
-	if not is_instance_valid(Game.player):
-		return null
+	return landing.island if landing != null else null
+
+
+func _find_landing() -> void:
+	landing = null
+	if not is_instance_valid(Game.player) or Game.player.carried or Game.player.flight.is_flipping():
+		return
 	for island in Game.islands:
-		if island.can_land(Game.player):
-			return island
-	return null
+		landing = LandingPath.plan(island, Game.player)
+		if landing != null:
+			return
 
 
 func dockable_airship() -> Craft:
@@ -202,9 +232,9 @@ func _interact() -> void:
 		return
 	if not is_instance_valid(Game.player) or Game.player.carried:
 		return
-	var island: Island = landable_island()
-	if island != null:
-		land(island)
+	_find_landing()
+	if landing != null:
+		land(landing)
 		return
 	var airship: Craft = dockable_airship()
 	if airship != null:
@@ -213,23 +243,26 @@ func _interact() -> void:
 		shop.open_airship(airship)
 
 
-func land(island: Island) -> void:
-	var craft: Craft = Game.player
+func land(path: LandingPath) -> void:
 	input_locked = true
-	craft.carried = true
-	landed_at = island
-	var stop: Vector2 = island.pos if craft.stats.kind == "balloon" else island.strip_end() - Vector2.from_angle(island.strip_heading) * 70.0
-	var turn: float = craft.flight.heading if craft.stats.kind == "balloon" else island.strip_heading
-	var glide: Tween = create_tween().set_parallel()
-	glide.tween_property(craft, "pos", stop, landing_seconds).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	glide.tween_property(craft, "altitude", island.altitude + 6.0, landing_seconds * 0.7).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
-	glide.tween_property(craft.flight, "heading", craft.flight.heading + angle_difference(craft.flight.heading, turn), landing_seconds * 0.4)
-	glide.tween_property(craft.flight, "bank", 0.0, 0.4)
-	glide.tween_property(craft.flight, "pitch", 0.0, landing_seconds * 0.7)
-	craft.velocity = Vector2.ZERO
-	await glide.finished
-	_deliver_freight(island)
-	shop.open_waystation(island)
+	Game.player.carried = true
+	landed_at = path.island
+	_landing_now = path
+
+
+func _fly_landing(delta: float) -> void:
+	if not is_instance_valid(Game.player):  # burned up on the way down
+		_landing_now = null
+		landed_at = null
+		input_locked = false
+		return
+	Game.player.protected_time = 1.0
+	if not _landing_now.fly(Game.player, delta):
+		return
+	_landing_now = null
+	Game.player.velocity = Vector2.ZERO
+	_deliver_freight(landed_at)
+	shop.open_waystation(landed_at)
 
 
 func _deliver_freight(island: Island) -> void:
@@ -308,6 +341,10 @@ func _on_player_lost(craft: Craft) -> void:
 	Game.player = null
 	Game.cargo.clear()
 	View.add_shake(1.0)
+	if craft.pilot_aboard and craft.altitude >= 10.0:
+		var by: String = " The last shots came from a %s." % craft.last_attacker.title if is_instance_valid(craft.last_attacker) else ""
+		end_run("You went down with your %s.%s" % [craft.title, by])
+		return
 	var faller := Faller.new()
 	faller.pos = craft.pos
 	faller.altitude = craft.altitude + 8.0
@@ -319,7 +356,7 @@ func _on_player_lost(craft: Craft) -> void:
 	View.subject = faller
 	add_child.call_deferred(faller)
 	if not faller.went_down_with_craft:
-		Game.say("Bail out!", Game.BAD)
+		Game.say("You are clear of the wreck.", Game.NOTE)
 
 
 func end_run(reason: String) -> void:
@@ -327,6 +364,9 @@ func end_run(reason: String) -> void:
 		return
 	_ended = true
 	input_locked = true
+	var scene: Dictionary = replay.the_end()
+	await get_tree().create_timer(Rules.replay_seconds_after, false).timeout  # let it sink in
+	await _show_replay(scene)
 	end_panel.show_end(reason)
 
 

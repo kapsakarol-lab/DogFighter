@@ -23,7 +23,6 @@ func show_cleared() -> void:
 
 
 func show_end(reason: String) -> void:
-	await get_tree().create_timer(1.2).timeout
 	get_tree().paused = true
 	var minutes: int = int(Game.seconds / 60.0)
 	_build("Run over", "%s\n\nHighest: %s ft\nBrought down: %d\nEarned: $%d\nTime: %d min %02d sec" % [reason,
@@ -58,12 +57,23 @@ func _build(title: String, body: String, can_resume: bool) -> void:
 		page.add_child(Look.button("Stick: %s" % ("W climbs, S dives" if Game.invert_climb else "S climbs, W dives"), func() -> void:
 			Game.invert_climb = not Game.invert_climb
 			show_pause()))
+	if Rules.replay_on and Game.subject() != null or not can_resume:
+		page.add_child(Look.button("Watch the last few seconds" if title == "Paused" else "Watch it again", _watch.bind(title == "Paused")))
 	page.add_child(Look.button("Start again", func() -> void:
 		get_tree().paused = false
 		get_tree().reload_current_scene()))
 	page.add_child(Look.button("Back to the hangar", func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file(hangar_scene)))
+
+
+func _watch(just_now: bool) -> void:
+	var replay: Replay = Game.sky.replay
+	replay.play(replay.just_now() if just_now else replay.shown, true)
+	if replay.playing:
+		visible = false
+		await replay.finished
+		visible = true
 
 
 func _resume() -> void:

@@ -8,6 +8,10 @@ var color: Color = Color(1, 0.93, 0.6)
 var fired_from_altitude: float = 0.0
 
 
+func _ready() -> void:
+	Game.sky.replay.note_spark(self)
+
+
 func _process(delta: float) -> void:
 	var before: Vector2 = pos
 	pos += velocity * delta

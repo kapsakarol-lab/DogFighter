@@ -1,6 +1,6 @@
 extends Node
 # Lets the computer fly your side and reports how the fight went, for balance:
-#   godot --headless --fixed-fps 60 res://tests/battle.tscn -- <level> <craft> <seconds> <skill> <seed>
+#   godot --headless --fixed-fps 60 res://tests/battle.tscn -- <level> <craft> <seconds> <skill> <seed> [flip]
 
 var _log: Dictionary = {"alt_min": INF, "alt_max": 0.0, "speed_max": 0.0, "states": {}, "first_kill": -1.0}
 var _limit: float
@@ -21,6 +21,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred("res://scenes/sky.tscn")
 		return
 	_limit = args[2].to_float()
+	Rules.replay_on = false  # it stops the clock, which here means the fight is won
 
 
 func _process(_delta: float) -> void:
@@ -35,6 +36,7 @@ func _process(_delta: float) -> void:
 		var bot := AiPilot.new()
 		bot.name = "Pilot"
 		bot.skill = OS.get_cmdline_user_args()[3].to_float()
+		bot.flips = OS.get_cmdline_user_args().size() > 5
 		bot.has_turn = true
 		bot.leader = _craft
 		_craft.add_child(bot)

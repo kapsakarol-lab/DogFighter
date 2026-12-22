@@ -4,6 +4,7 @@ extends Node
 # node is attached to. Nothing about how flying works lives here.
 
 var craft: Craft
+var _special_was_down: bool = false
 
 
 func _ready() -> void:
@@ -21,7 +22,13 @@ func _process(_delta: float) -> void:
 	craft.turn_input = _axis([KEY_A, KEY_LEFT], [KEY_D, KEY_RIGHT])
 	craft.climb_input = _axis([KEY_W, KEY_UP], [KEY_S, KEY_DOWN]) * (-1.0 if Game.invert_climb else 1.0)
 	craft.arms.trigger = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_physical_key_pressed(KEY_SPACE)
-	craft.arms.bomb_trigger = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_F)
+	# One button for whatever this craft's trick is, so there is no extra key to
+	# learn: bombs for the big one, a flip for the light ones.
+	var special: bool = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_F)
+	craft.arms.bomb_trigger = special
+	if special and not _special_was_down and not Game.sky.vitals.unconscious:
+		craft.flip(craft.climb_input > 0.3)
+	_special_was_down = special
 	var mouse_spot: Vector2 = View.unproject(View.from_lens(craft.get_viewport().get_mouse_position()), craft.altitude)
 	craft.arms.aim_direction = (mouse_spot - craft.pos).normalized()
 	if Game.sky.vitals.unconscious:

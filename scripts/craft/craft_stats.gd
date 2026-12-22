@@ -36,6 +36,7 @@ var cabin: String  # none, insulated (cold), sealed (+ oxygen), pressurised (+ p
 var cargo_slots: int
 var start_money: int
 var price: float
+var flip_seconds: float  # how long a nose-over flip takes. 0 = too big or too odd to do one.
 
 
 static func load_craft(craft_id: String) -> CraftStats:
@@ -44,7 +45,7 @@ static func load_craft(craft_id: String) -> CraftStats:
 	for key in ["id", "display_name", "blurb", "kind", "model", "length_ft", "ceiling", "turn_rate_deg",
 			"agility_speed", "roll_response", "grip", "engine_accel", "turn_drag", "zoom_angle_deg",
 			"dive_angle_deg", "stall_speed", "armour", "gun_damage", "gun_interval", "fuel_seconds",
-			"burst_kind", "burst_count", "cabin", "cargo_slots", "start_money", "price"]:
+			"burst_kind", "burst_count", "cabin", "cargo_slots", "start_money", "price", "flip_seconds"]:
 		s.set(key, row[key])
 	s.metal = row["metal"] > 0.0
 	s.climb_fps = row["climb_fpm"] / 60.0

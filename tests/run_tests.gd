@@ -2,7 +2,7 @@ extends Node
 # Checks that the rules do what they say. Run it with:
 #   godot --headless --fixed-fps 60 res://tests/run_tests.tscn
 # It opens the real flight scene, sets up a situation, and looks at the result.
-# An optional group name after -- runs only those: flight, combat, world, bailout, levels.
+# An optional group name after -- runs only those: flight, combat, replay, landing, world, bailout, levels.
 
 var _passed: int = 0
 var _failed: Array[String] = []
@@ -30,8 +30,9 @@ func check(what: String, ok: bool, detail: Variant = "") -> void:
 
 
 func _run() -> void:
+	Rules.replay_on = false  # replays stop the clock, so only their own test wants them
 	var only: PackedStringArray = OS.get_cmdline_user_args()
-	for group in ["flight", "combat", "world", "bailout", "levels"]:
+	for group in ["flight", "combat", "replay", "landing", "world", "bailout", "levels"]:
 		if only.is_empty() or group in only:
 			await call("_test_" + group)
 
@@ -126,6 +127,23 @@ func _test_flight() -> void:
 	await frames(3)
 	check("popping it ends the tow", TowBalloon.flying.is_empty() and not p.flight.hoisted)
 
+	for over_the_top in [false, true]:
+		p = await empty_sky("red_baron")
+		await hold(p, 0, 0, 1.0)
+		level = p.altitude
+		var nose: float = p.flight.heading
+		var speed: float = p.flight.speed
+		check("light craft can flip", p.flip(over_the_top))
+		await hold(p, 0, 0, 1.3)
+		var name_of: String = "over the top" if over_the_top else "nose over"
+		check("flip %s reverses direction" % name_of, absf(angle_difference(p.flight.heading, nose)) > 3.0 and p.velocity.dot(Vector2.from_angle(nose)) < -200.0, p.flight.heading)
+		check("flip %s changes height the right way" % name_of, absf(p.altitude - level - (90.0 if over_the_top else -90.0)) < 25.0, p.altitude - level)
+		check("flip %s keeps you flying" % name_of, p.flight.speed > speed * 0.7 and not p.flight.stalled and not p.flight.is_flipping(), p.flight.speed)
+		check("no second flip straight away", not p.flip(false))
+	for id in ["dreadnought", "gyrocopter", "balloon"]:
+		p = await empty_sky(id)
+		check("%s does not flip" % id, not p.flip(false))
+
 	p = await empty_sky("balloon")
 	level = p.altitude
 	var from: Vector2 = p.pos
@@ -182,15 +200,13 @@ func _test_combat() -> void:
 	healthy = absf(p.flight.turn_rate_now)
 	p.damage.hurt(section(p, "left_wing"), section(p, "left_wing")["max"] * 0.8)
 	section(p, "left_wing")["fire"] = false
-	await hold(p, -1, 0, 1.5)
-	check("a shot-up left wing turns left worse", absf(p.flight.turn_rate_now) < healthy * 0.85, "%.2f was %.2f" % [p.flight.turn_rate_now, healthy])
+	await hold(p, 1, 0, 1.5)
+	check("a shot-up left wing makes turning right harder", absf(p.flight.turn_rate_now) < healthy * 0.85, "%.2f was %.2f" % [p.flight.turn_rate_now, healthy])
 	p = await empty_sky("red_baron")
 	section(p, "engine")["hp"] = 0.0
 	await hold(p, 0, 0, 3.0)
 	check("a dead engine glides", is_instance_valid(p) and p.vertical_speed < -3.0, p.vertical_speed)
-	section(p, "right_wing")["hp"] = 0.0
-	await frames(3)
-	check("losing a wing loses the craft", Game.player == null and is_instance_valid(Game.faller))
+	await _test_cripple()
 
 	p = await empty_sky("red_baron")
 	section(p, "tail")["hp"] = section(p, "tail")["max"] * 0.5
@@ -225,6 +241,144 @@ func _test_combat() -> void:
 	check("the coil needs no aiming", target.damage.total_left() < 1.0)
 
 
+# Losing a big piece must leave you in the air, warned, and barely flying.
+func _test_cripple() -> void:
+	for kind in ["left_wing", "right_wing", "tail"]:
+		var p: Craft = await empty_sky("red_baron")
+		var wander: float = 0.0
+		section(p, kind)["hp"] = 0.0
+		var was: float = p.flight.heading
+		p.get_node("Pilot").set_process(false)
+		for i in 60 * 8:
+			await get_tree().process_frame
+			wander += absf(angle_difference(was, p.flight.heading))
+			was = p.flight.heading
+		check("no %s: still flying, warned, hard to hold" % kind, is_instance_valid(p) and Game.player == p and p.damage.should_bail() and wander > 0.8, wander)
+	var p: Craft = await empty_sky("red_baron")
+	section(p, "right_wing")["hp"] = 0.0
+	await hold(p, -1, 0, 1.0)
+	var heading: float = p.flight.heading
+	await hold(p, -1, 0, 4.0)
+	check("full opposite stick just about holds it straight", absf(angle_difference(heading, p.flight.heading)) < 0.9, angle_difference(heading, p.flight.heading))
+	check("no flips on one wing", not p.flip(false))
+	for part in p.damage.sections:
+		part["hp"] = 0.0
+	p.damage._warned_for = 0.0
+	await frames(60)
+	check("shot to pieces, you still get a moment to jump", is_instance_valid(p) and Game.player == p)
+	await frames(60 * 3)
+	check("staying in means going down with it", Game.player == null and Game.faller == null and Game.sky._ended)
+	get_tree().paused = false
+	var foe: Craft = (await empty_sky("red_baron")).get_parent().director.spawn_one(Table.find("res://data/enemies.csv", "scout"), Vector2(400, 300), 9000.0, 0.0)
+	var plain: CraftStats = CraftStats.load_craft("bandit_scout")
+	check("health is doubled for them and for you", foe.damage.sections[0]["max"] == plain.sections[0]["max"] * 2.0 and Game.player.damage.sections[0]["max"] == 60.0)
+	section(foe, "tail")["hp"] = 0.0
+	await frames(3)
+	check("enemies still go down at once", not is_instance_valid(foe))
+
+
+func _test_replay() -> void:
+	Rules.replay_on = true
+	var p: Craft = await empty_sky("red_baron")
+	var ace: Craft = Game.sky.director.spawn_one(Table.find("res://data/enemies.csv", "ace"), p.pos + Vector2(300, 60), p.altitude, 0.0)
+	await frames(90)
+	var replay: Replay = Game.sky.replay
+	ace.destroy()
+	await frames(60)
+	check("nothing plays at once", not replay.playing)
+	await frames(40)
+	check("a big kill is replayed", replay.playing and get_tree().paused)
+	check("with a stand-in for each craft", replay._actors.size() >= 2, replay._actors.size())
+	var health: float = p.damage.total_left()
+	var clock: float = Game.seconds
+	var length: int = 0
+	while replay.playing and length < 60 * 30:
+		length += 1
+		await get_tree().process_frame
+	check("it ends by itself in good time", length > 120 and length < 60 * 13, length / 60.0)
+	print("  replay took %.1f s" % (length / 60.0))
+	check("and the game goes on where it stopped", not get_tree().paused and Game.player == p and p.visible and p.damage.total_left() == health and Game.seconds - clock < 0.1)
+	await frames(2)
+	check("no stand-ins are left behind", Game.sky.get_children().filter(func(n: Node) -> bool: return n is Replay.Actor).is_empty())
+	p.destroy(true)
+	await frames(100)
+	check("your death is replayed", replay.playing)
+	var esc := InputEventKey.new()
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	Input.parse_input_event(esc)
+	await frames(3)
+	check("Esc skips it", not replay.playing and Game.sky.end_panel.visible)
+	Game.sky.end_panel._watch(false)
+	await frames(5)
+	check("and it can be watched again", replay.playing)
+	replay.stop()
+	await frames(2)
+	check("then the menu is back", Game.sky.end_panel.visible and get_tree().paused)
+	get_tree().paused = false
+	Rules.replay_on = false
+
+
+func landed() -> void:
+	for i in 60 * 25:
+		if Game.sky.shop.visible:
+			return
+		await get_tree().process_frame
+
+
+# Try every craft from all over the landing funnel, at both ends.
+func _test_landing() -> void:
+	for id in ["red_baron", "twin_prop", "dreadnought", "balloon", "glider", "gyrocopter", "rocketeer"]:
+		await open("02_landing", id)
+		var p: Craft = Game.player
+		var strip: Island = Game.sky.first_waystation()
+		var dice := RandomNumberGenerator.new()
+		dice.seed = 11
+		var inside: int = 0
+		var found: int = 0
+		var ends: Dictionary = {}
+		for i in 300:
+			p.pos = strip.pos + Vector2(dice.randf_range(-1700, 1700), dice.randf_range(-800, 800))
+			p.altitude = strip.altitude + dice.randf_range(10, 800)
+			p.flight.heading = dice.randf_range(-PI, PI)
+			if not strip.can_land(p) or strip.is_solid_at(p.pos, p.altitude):
+				continue
+			inside += 1
+			var path: LandingPath = LandingPath.plan(strip, p)
+			if path != null:
+				found += 1
+				ends[roundi(cos(path.heading_down))] = true
+				if path.points[path.points.size() - 1].distance_to(strip.pos) > 200.0 or path.heights[path.heights.size() - 1] > strip.altitude + 7.0:
+					check("%s path ends on the strip" % id, false, path.points[path.points.size() - 1])
+		check("%s nearly always finds a way down" % id, inside > 30 and found >= inside * 0.93, "%d of %d" % [found, inside])
+		if id != "balloon":
+			check("%s uses both ends" % id, ends.size() == 2, ends)
+
+	# And really fly the hard one: a dreadnought, high up and pointing sideways.
+	await open("02_landing", "dreadnought")
+	var big: Craft = Game.player
+	var base: Island = Game.sky.first_waystation()
+	big.pos = base.pos + Vector2(1300, 350)
+	big.altitude = base.altitude + 700.0
+	big.flight.heading = -PI * 0.55
+	big.flight.track = big.flight.heading
+	Game.sky._refresh_active_islands()
+	var health: float = big.damage.total_left()
+	Game.sky._interact()
+	check("a high, sideways dreadnought may land", big.carried)
+	var began: float = Game.seconds
+	var worst_jump: float = 0.0
+	while not Game.sky.shop.visible and Game.seconds < began + 25.0:
+		var was: Vector2 = big.pos
+		await get_tree().process_frame
+		worst_jump = maxf(worst_jump, big.pos.distance_to(was))
+	check("and gets there without a scratch", Game.sky.shop.visible and big.damage.total_left() == health)
+	check("smoothly", worst_jump < 9.0, worst_jump)
+	check("in reasonable time", Game.seconds - began < 14.0, Game.seconds - began)
+	print("  dreadnought landing took %.1f s" % (Game.seconds - began))
+	get_tree().paused = false
+
+
 func _test_world() -> void:
 	await open("02_landing")
 	var p: Craft = Game.player
@@ -233,14 +387,18 @@ func _test_world() -> void:
 	p.altitude = strip.altitude + 90.0
 	check("lined up means you can land", strip.can_land(p))
 	p.flight.heading = PI
-	check("wrong way round means you cannot", not strip.can_land(p))
+	check("close in and pointing away means you cannot", not strip.can_land(p) or p.pos.distance_to(strip.pos) < Rules.landing_overhead_radius)
 	p.flight.heading = 0.0
+	p.altitude = strip.altitude + 700.0
+	check("far too high at the strip end means you cannot", not strip._in_cone(p, 700.0, 0.0))
+	p.altitude = strip.altitude + 90.0
 	section(p, "tail")["hp"] = 4.0
 	p.fuel = 0.3
 	Game.cargo.append({"to": strip.title, "pay": 77, "goods": "Test", "climb": 0.0})
 	var money: int = Game.money
-	Game.sky.land(strip)
-	await get_tree().create_timer(3.2).timeout
+	Game.sky._refresh_active_islands()
+	Game.sky._interact()
+	await landed()
 	var shop: Shop = Game.sky.shop
 	check("landing opens the shop", shop.visible and get_tree().paused)
 	check("freight pays on arrival", Game.money == money + 77, Game.money - money)
@@ -446,8 +604,10 @@ func _test_levels() -> void:
 			if island.kind != "waystation":
 				continue
 			var blocked: String = ""
-			for back in range(100, 900, 50):  # nothing solid on the way down to any runway
-				var spot: Vector2 = island.strip_start() - Vector2.from_angle(island.strip_heading) * back
+			for i in 32:  # nothing solid on the way down to either end of any runway
+				var back: float = 100.0 + (i % 16) * 50.0
+				var down: float = island.strip_heading + (PI if i >= 16 else 0.0)
+				var spot: Vector2 = island.pos - Vector2.from_angle(down) * (island.strip_length * 0.5 + back)
 				for other in Game.sky.all_islands:
 					if other != island and other.is_solid_at(spot, island.altitude + 40.0 + back * 0.08):
 						blocked = other.title

@@ -15,11 +15,15 @@ static var flying: Array[TowBalloon] = []
 @export var inflate_seconds: float = 0.5
 
 var craft: Craft
-var _skin: Airframe
+var airframe: Airframe
 var _full: float = 0.0  # 0 = limp, 1 = round
 var _age: float = 0.0
 var _sway: float = 0.0
 var _let_go: bool = false
+
+
+func _init() -> void:
+	add_to_group("replayed")
 
 
 static func attach(to: Craft) -> void:
@@ -34,9 +38,9 @@ func _ready() -> void:
 	process_priority = 10  # after the glider has moved, or the rope trails a frame behind
 	flying.append(self)
 	tree_exited.connect(func() -> void: flying.erase(self))
-	_skin = Airframe.new()
-	_skin.setup("tow_balloon", Color("d9573f"), Color("f3ead2"))
-	add_child(_skin)
+	airframe = Airframe.new()
+	airframe.setup("tow_balloon", Color("d9573f"), Color("f3ead2"))
+	add_child(airframe)
 	for i in 7:
 		var out: Vector2 = Vector2.from_angle(randf() * TAU) * randf_range(20.0, 45.0)
 		Puff.spawn(craft.pos - Vector2.from_angle(craft.flight.heading) * 14.0, craft.altitude + 6.0, 0.8, 4.0, 15.0, Color(1, 1, 1, 0.7), Color(1, 1, 1, 0.0), craft.velocity * 0.7 + out, 25.0)
@@ -69,7 +73,7 @@ func is_hit(from: Vector2, to: Vector2, height: float) -> bool:
 
 func take_hit(amount: float) -> void:
 	hit_points -= amount
-	_skin.flash = 1.0
+	airframe.flash = 1.0
 	if hit_points > 0.0:
 		return
 	craft.burst_time = 0.0
@@ -83,10 +87,10 @@ func take_hit(amount: float) -> void:
 func sync_view() -> void:
 	super()
 	# It bursts open: swells past full size, then settles.
-	_skin.scale = Vector2.ONE * maxf(_full + 0.45 * sin(_full * PI) * _full, 0.05)
-	_skin.view_tilt = (pos - View.cam_pos) * (View.scale_at(altitude) / View.camera_height)
+	airframe.scale = Vector2.ONE * maxf(_full + 0.45 * sin(_full * PI) * _full, 0.05)
+	airframe.view_tilt = (pos - View.cam_pos) * (View.scale_at(altitude) / View.camera_height)
 	# It hangs over the glider, so let a little of what is beneath show through.
-	_skin.modulate.a = 0.93
+	airframe.modulate.a = 0.93
 
 
 func _draw() -> void:

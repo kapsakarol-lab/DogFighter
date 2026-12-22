@@ -9,7 +9,7 @@
 [node name="Level" type="Node2D"]
 script = ExtResource("1")
 title = "Landing practice"
-blurb = "Fly down the chevrons and press R when they turn green. The shop is stocked and you have money."
+blurb = "Head for either end of a strip and press R when the chevrons turn green. It lands itself. The shop is stocked and you have money."
 extra_money = 900
 
 [node name="PlayerStart" parent="." instance=ExtResource("2")]

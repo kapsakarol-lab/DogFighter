@@ -20,6 +20,8 @@ const STATE_NAMES: Array[String] = ["patrol", "perch", "attack", "extend", "evad
 @export var fire_range: float = 520.0
 @export var break_distance: float = 150.0
 
+@export var flips: bool = false  ## Flips over when chased. Off for every enemy so far: this is your trick.
+
 var craft: Craft
 var state: int = PATROL
 var leader: Craft = null  # wingmen follow someone when there is nobody to fight
@@ -106,6 +108,9 @@ func _choose_state(target: Craft) -> void:
 			_go(EXTEND if randf() < skill else PERCH)
 		return
 	if _is_being_chased(target) and _state_time > 0.5 and randf() < 0.02 + skill * 0.06:
+		if flips and craft.flip(false):
+			_go(ATTACK)
+			return
 		_jink_clock = 0.0
 		_go(EVADE)
 		return

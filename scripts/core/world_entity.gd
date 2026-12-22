@@ -8,6 +8,7 @@ var pos: Vector2 = Vector2.ZERO
 var altitude: float = 0.0
 var velocity: Vector2 = Vector2.ZERO  # across the map, ft/s
 var vertical_speed: float = 0.0  # ft/s, up is positive
+var hidden_for_replay: bool = false  # its stand-in is on screen instead
 
 
 func _enter_tree() -> void:
@@ -23,7 +24,7 @@ func sync_view() -> void:
 	var size: float = View.scale_at(altitude) * View.pixels_per_foot()
 	scale = Vector2(size, size)
 	z_index = View.depth_index(altitude)
-	visible = altitude > View.cam_alt - View.draw_depth and altitude < View.cam_alt + 480.0 \
+	visible = not hidden_for_replay and altitude > View.cam_alt - View.draw_depth and altitude < View.cam_alt + 480.0 \
 		and View.is_on_screen(position, 400.0)
 
 

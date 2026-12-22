@@ -1,8 +1,8 @@
 @tool
 class_name MapIsland
 extends MapPiece
-# A floating island. For a waystation, ROTATE the piece to aim the runway: planes
-# land in the direction the arrow points.
+# A floating island. For a waystation, ROTATE the piece to aim the runway. Planes
+# land from either end and take off the way the arrow points.
 
 @export_enum("rock", "ruin", "waystation") var kind: String = "rock":
 	set(value):
@@ -38,8 +38,9 @@ func draw_plan() -> void:
 	if hot_vent:
 		draw_circle(Vector2.ZERO, 80.0, Color("ff8a3c"))
 	if kind == "waystation":
-		# The pale wedge is the approach. Keep rocks of a similar height out of it.
-		draw_colored_polygon(PackedVector2Array([Vector2(-230, -30), Vector2(-1180, -130), Vector2(-1180, 130), Vector2(-230, 30)]), Color(1, 0.9, 0.4, 0.25))
+		# The pale wedges are the approaches, one for each end. Keep rocks of a similar height out of it.
+		for end in [-1.0, 1.0]:
+			draw_colored_polygon(PackedVector2Array([Vector2(end * 230, -60), Vector2(end * 1730, -500), Vector2(end * 1730, 500), Vector2(end * 230, 60)]), Color(1, 0.9, 0.4, 0.16))
 		draw_rect(Rect2(-230, -27, 460, 54), Color("d8c08c"))
 		draw_polyline(PackedVector2Array([Vector2(110, -45), Vector2(190, 0), Vector2(110, 45)]), Color.WHITE, 14.0)
 	elif kind == "ruin":

@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 	for weapon in craft.stats.weapons:
 		match weapon:
 			"nose", "nose4":
-				if trigger and _ready_to_fire(weapon, craft.stats.gun_interval):
+				if trigger and not craft.flight.is_flipping() and _ready_to_fire(weapon, craft.stats.gun_interval):
 					_fire_nose(weapon == "nose4")
 			"turret":
 				if trigger and _ready_to_fire(weapon, craft.stats.gun_interval):
