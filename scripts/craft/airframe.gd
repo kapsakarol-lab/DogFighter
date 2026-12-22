@@ -24,7 +24,11 @@ var _item: RID
 
 
 func setup(model: String, main: Color, accent: Color) -> void:
-	mesh = AirframeMesh.get_model(model, main, accent)
+	wear(AirframeMesh.get_model(model, main, accent))
+
+
+func wear(new_mesh: AirframeMesh) -> void:
+	mesh = new_mesh
 	_item = get_canvas_item()
 
 

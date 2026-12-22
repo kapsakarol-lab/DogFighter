@@ -28,6 +28,7 @@ var _star: int
 var _other: int
 var _actors: Dictionary = {}  # track id -> stand-in
 var _spark_actors: Dictionary = {}
+var _ends: Dictionary = {}  # craft id -> when its wreck takes over
 var _hidden: Array[WorldEntity] = []
 var _camera_spot: Vector3
 var _camera_width: float
@@ -241,6 +242,10 @@ func play(scene: Dictionary, again: bool = false) -> void:
 	_time = maxf(_moment - Rules.replay_seconds_before, _first_note())
 	_until = minf(_moment + Rules.replay_seconds_after, _clock)
 	_title.text = scene["title"]
+	_ends.clear()
+	for id in _tracks:
+		if _tracks[id]["from"] != 0:
+			_ends[_tracks[id]["from"]] = _tracks[id]["notes"][0][TIME]
 	_was = {"paused": get_tree().paused, "lens": View.lens_on, "width": View._width, "zoom": View._zoom, "pos": View.cam_pos, "alt": View.cam_alt}
 	get_tree().paused = true
 	View.lens_on = false
@@ -281,7 +286,7 @@ func _play_on(delta: float) -> void:
 func _place_actors() -> void:
 	for id in _tracks:
 		var note: PackedFloat32Array = _note_at(_tracks[id]["notes"], _time)
-		if note.is_empty():
+		if note.is_empty() or _time >= _ends.get(id, INF):
 			if _actors.has(id):
 				_actors[id].queue_free()
 				_actors.erase(id)
@@ -320,7 +325,7 @@ func _cast(track: Dictionary, note: PackedFloat32Array) -> WorldEntity:
 			actor = Actor.new()
 			actor.note = note
 			actor.airframe = Airframe.new()
-			actor.airframe.mesh = track["mesh"]
+			actor.airframe.wear(track["mesh"])
 			actor.airframe.outline_color = track["outline"]
 			actor.add_child(actor.airframe)
 	_put_on_stage(actor)

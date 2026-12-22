@@ -10,6 +10,7 @@ extends Node2D
 @export var end_when_cleared: bool = false  ## Finish once every patrol and boss placed on the map is beaten.
 @export var random_encounters: bool = false  ## Bandits that turn up by themselves, on top of any patrols you place.
 @export var start_without_craft: bool = false  ## Begin in free fall.
+@export var name_the_places: bool = false  ## Show an island's title the first time you come upon it.
 @export var extra_money: int = 0
 @export var starting_gear: PackedStringArray = []  ## Names from the id column of data/upgrades.csv, such as parachute or mask.
 
@@ -26,6 +27,8 @@ extends Node2D
 @export_group("Filler")
 @export var scatter_rocks: int = 0  ## Small unnamed rocks added between your pieces for depth. They keep clear of runways. 0 = only what you placed.
 @export var scatter_radius: float = 8500.0
+@export var scatter_lowest: float = 4300.0  ## Heights the rocks are spread between. Most end up low.
+@export var scatter_highest: float = 44300.0
 @export var scatter_number: int = 1911  ## Same number, same rocks. Change it to deal a new hand.
 
 
@@ -50,8 +53,8 @@ func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return
 	# A faint grid, 1,000 ft to a square, and the edge of the scattered rocks.
-	for i in range(-10, 11):
+	for i in range(-18, 19):
 		var tone := Color(1, 1, 1, 0.16 if i == 0 else 0.06)
-		draw_line(Vector2(i * 1000, -10000), Vector2(i * 1000, 10000), tone, 8.0)
-		draw_line(Vector2(-10000, i * 1000), Vector2(10000, i * 1000), tone, 8.0)
+		draw_line(Vector2(i * 1000, -18000), Vector2(i * 1000, 18000), tone, 8.0)
+		draw_line(Vector2(-18000, i * 1000), Vector2(18000, i * 1000), tone, 8.0)
 	draw_arc(Vector2.ZERO, scatter_radius, 0, TAU, 96, Color(1, 1, 1, 0.12), 14.0)

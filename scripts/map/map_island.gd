@@ -12,7 +12,7 @@ extends MapPiece
 	set(value):
 		title = value
 		refresh()
-@export_range(50.0, 1200.0, 5.0, "or_greater", "suffix:ft") var radius: float = 300.0:
+@export_range(50.0, 3000.0, 5.0, "or_greater", "suffix:ft") var radius: float = 300.0:
 	set(value):
 		radius = value
 		refresh()

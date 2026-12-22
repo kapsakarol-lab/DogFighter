@@ -5,6 +5,7 @@ extends Control
 @export var ribbon_feet: float = 1600.0  ## How much altitude the ribbon on the right shows at once.
 @export var ribbon_width: float = 92.0
 @export var message_seconds: float = 4.5
+@export var place_name_seconds: float = 4.0  ## How long an island's name stays up when you first reach it.
 @export var warning_flashes_per_second: float = 1.6
 
 const PAPER := Color("f3e6c4")
@@ -17,11 +18,15 @@ const GREEN := Color("9be38f")
 var show_condition: bool = false
 var _messages: Array[Dictionary] = []
 var _font: Font
+var _title_font: Font
 var _help_time: float = 16.0
+var _place: String = ""
+var _place_time: float = 0.0
 
 
 func _ready() -> void:
 	_font = get_theme_default_font()
+	_title_font = load("res://assets/fonts/title.ttf")
 	Game.message.connect(func(text: String, color: Color) -> void:
 		_messages.append({"text": text, "color": color, "left": message_seconds})
 		if _messages.size() > 4:
@@ -33,7 +38,13 @@ func _process(delta: float) -> void:
 		line["left"] -= delta
 	_messages = _messages.filter(func(line: Dictionary) -> bool: return line["left"] > 0.0)
 	_help_time -= delta
+	_place_time -= delta
 	queue_redraw()
+
+
+func show_place(title: String) -> void:
+	_place = title
+	_place_time = place_name_seconds
 
 
 func _text(at: Vector2, text: String, size_px: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
@@ -58,6 +69,13 @@ func _draw() -> void:
 	_draw_exposure()
 	_draw_altimeter(body)
 	_draw_messages()
+	if _place_time > 0.0:
+		var tone := Color(PAPER, minf(_place_time, (place_name_seconds - _place_time) * 1.5))
+		tone.a = clampf(tone.a, 0.0, 1.0)
+		var wide: float = _title_font.get_string_size(_place, HORIZONTAL_ALIGNMENT_LEFT, -1, 62).x
+		var at := Vector2((size.x - wide) * 0.5, size.y * 0.27)
+		draw_string_outline(_title_font, at, _place, HORIZONTAL_ALIGNMENT_LEFT, -1, 62, 10, Color(0.08, 0.07, 0.09, 0.6 * tone.a))
+		draw_string(_title_font, at, _place, HORIZONTAL_ALIGNMENT_LEFT, -1, 62, tone)
 	_text(Vector2(24, 40), "$%d" % Game.money, 30, AMBER)
 	if is_instance_valid(Game.player):
 		_draw_craft_gauges(Game.player)
@@ -181,7 +199,7 @@ func _draw_craft_gauges(craft: Craft) -> void:
 # It only ever warns. Jumping, and when, is up to the pilot.
 func _draw_bail_warning(craft: Craft) -> void:
 	var beat: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.001 * TAU * warning_flashes_per_second)
-	_vignette(Color(0.85, 0.05, 0.03, 0.2 + 0.4 * beat), 130.0)
+	_vignette(Color(0.85, 0.05, 0.03, 0.12 + 0.3 * beat), 100.0)
 	var gone: PackedStringArray = []
 	for section in craft.damage.sections:
 		if section["hp"] <= 0.0:

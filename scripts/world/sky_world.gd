@@ -62,11 +62,23 @@ func _exit_tree() -> void:
 # Turn the editor's map pieces into the real things, then throw the map away.
 func _build_islands() -> void:
 	map = (load(Game.level_path) as PackedScene).instantiate()
+	var sights: Array[MapLandmark] = []
 	for piece in map.get_children():
-		if piece is MapIsland:
+		if piece is MapLandmark:
+			sights.append(piece)
+		elif piece is MapIsland:
 			_add_island(piece)
 		elif piece is MapMarker:
 			markers.append(piece)
+	for piece in sights:
+		var best: Island = null
+		for island in all_islands:
+			if island.fit(piece) < (best.fit(piece) if best != null else INF):
+				best = island
+		if best == null:
+			push_warning("%s is not on any island, so it was left out" % piece.name)
+		else:
+			best.add_landmark(piece)
 	_scatter_rocks()
 
 
@@ -76,7 +88,7 @@ func _scatter_rocks() -> void:
 	dice.seed = map.scatter_number
 	for i in map.scatter_rocks:
 		var rock := MapIsland.new()
-		rock.altitude = 4300.0 + 40000.0 * pow(dice.randf(), 1.9)
+		rock.altitude = lerpf(map.scatter_lowest, map.scatter_highest, pow(dice.randf(), 1.9))
 		rock.radius = dice.randf_range(60, 190)
 		rock.peak = 0.0 if dice.randf() < 0.45 else dice.randf_range(40, 190)
 		rock.position = Vector2.from_angle(dice.randf() * TAU) * map.scatter_radius * sqrt(dice.randf())
@@ -84,7 +96,8 @@ func _scatter_rocks() -> void:
 		var clear: bool = true
 		for island in all_islands:  # keep runways and their approaches open
 			var room: float = 1500.0 if island.kind == "waystation" else 200.0
-			if not island.is_minor and absf(island.altitude - rock.altitude) < 700.0 and island.pos.distance_to(rock.position) < island.radius + rock.radius + room:
+			var beside: bool = absf(island.altitude - rock.altitude) < 700.0 or (rock.altitude > island.altitude and rock.altitude < island.altitude + island.peak + 200.0)
+			if not island.is_minor and beside and island.pos.distance_to(rock.position) < island.radius + rock.radius + room:
 				clear = false
 		if clear:
 			_add_island(rock, true)
@@ -149,6 +162,8 @@ func _process(delta: float) -> void:
 	if body != null:
 		Game.highest = maxf(Game.highest, body.altitude)
 	_check_cleared(delta)
+	if map.name_the_places and body != null:
+		_name_places(body)
 	if _landing_now != null:
 		_fly_landing(delta)
 	_landing_clock -= delta
@@ -174,6 +189,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.show_condition = not hud.show_condition
 		KEY_ESCAPE:
 			end_panel.show_pause()
+
+
+# Coming upon somewhere new puts its name on the screen, once.
+func _name_places(body: WorldEntity) -> void:
+	for island in Game.islands:
+		if island.spotted or island.is_minor or island.title == "":
+			continue
+		var above: float = body.altitude - island.altitude
+		if above > -150.0 and above < 1500.0 and body.pos.distance_to(island.pos) < island.radius * 1.1 + 350.0:
+			island.spotted = true
+			hud.show_place(island.title)
+			return
 
 
 # A level is won when everything hostile that was PLACED on it is gone.

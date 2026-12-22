@@ -4,6 +4,21 @@ extends RefCounted
 
 static var _soft: Texture2D
 static var _cloud: Texture2D
+static var _disc: Texture2D
+
+
+# A hard-edged disc for things drawn by the hundred, such as trees. Pictures that
+# share a texture are sent to the graphics card in one go; circles are not.
+static func disc() -> Texture2D:
+	if _disc == null:
+		var image := Image.create(64, 64, true, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				var away: float = Vector2(x - 31.5, y - 31.5).length()
+				image.set_pixel(x, y, Color(1, 1, 1, clampf(31.0 - away, 0.0, 1.0)))
+		image.generate_mipmaps()
+		_disc = ImageTexture.create_from_image(image)
+	return _disc
 
 
 static func soft_circle() -> Texture2D:

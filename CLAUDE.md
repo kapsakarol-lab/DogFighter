@@ -29,7 +29,7 @@ Be very blunt about what elements of the design are going to be hard to make wor
 - Comment the _why_, not the _what_
 
 
-#Session state (last updated 2026-12-21, after the engine was rebuilt from scratch)#
+#Session state (last updated 2026-12-22, engine rebuilt from scratch, now at version 4)#
 
 This section exists so a fresh session (or a human) can pick up mid-project without re-deriving the architecture. Update it at the end of a session that changes the shape of things, not every session.
 
@@ -41,13 +41,16 @@ This section exists so a fresh session (or a human) can pick up mid-project with
 - **The lens** (`scripts/ui/lens.gd`, `lens.gdshader`): the world is wide, and a circle round the player is drawn again close up. Anything drawn on the overlay must use `View.seen()`, not `View.project()`, and mouse positions go through `View.from_lens()`.
 - **Data:** `data/craft_stats.csv`, `enemies.csv`, `upgrades.csv`, read by column name through `scripts/core/table.gd`. A new craft or enemy is a new row.
 - **Flight** (`scripts/craft/flight_model.gd`): height and speed are one currency. Player and AI both only set `turn_input`, `climb_input` and gear, so they obey the same physics.
-- **Damage** (`damage_model.gd`): named sections from the CSV `sections` column. Each hurts what it does. Fires spread and are put out by diving.
+- **Damage** (`damage_model.gd`): named sections from the CSV `sections` column. Each hurts what it does. Fires spread and are put out by diving. Losing a wing or tail kills enemies but only cripples the player (`has_player`), who must choose to bail out.
 - **Shooting** (`scripts/weapons/combat.gd`): `Combat.solve` is the single answer to "can this gun hit that", used by guns, HUD markers and AI. Bullets are swept line checks, not Area2D, because fast bullets tunnelled.
 - **AI:** `ai_pilot.gd` is a small state machine. `director.gd` spawns enemies and hands out attack turns. Bosses are `zeppelin_boss.gd` and `dragon.gd`.
+- **Landing** (`scripts/world/landing_path.gd`): plans a turn, straight, turn route to either runway end that hits no rock, then `SkyWorld` flies the craft along it.
+- **Replay** (`scripts/ui/replay.gd`): notes positions 30 times a second and acts them out with stand-ins while the game is paused. Anything new that flies must join the `replayed` group.
+- **Sights** (`scripts/map/landmark_plan.gd`): castles, lakes and so on are stacks of blocks. `MapLandmark` places them, `Landmark` builds them on the island below. Big islands prepare their drawing over several frames.
 - **Maps:** `@tool` pieces in `scenes/map_pieces/` placed under a `WorldMap` root. `SkyWorld` reads them at start and builds the real objects. Every scene in `scenes/levels/` is listed in the menu automatically, and F6 plays the open map.
 
 **Checks** (`godot` = the Godot 4.7 program):
-- `godot --headless --fixed-fps 60 res://tests/run_tests.tscn -- flight` (also `combat`, `world`, `bailout`, `levels`)
+- `godot --headless --fixed-fps 60 res://tests/run_tests.tscn -- flight` (also `combat`, `replay`, `landing`, `world`, `bailout`, `sights`, `levels`)
 - `tests/battle.tscn` lets a bot fly a level and reports the result. `tests/film.tscn` saves pictures from a scripted flight. Usage is at the top of each script.
 
 **Open, needs Karol:**

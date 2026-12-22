@@ -16,17 +16,28 @@ line about a missing font during that first import is harmless.
 | S / W | Climb / dive (swap them in the Esc menu) |
 | Q / E | Throttle down / up |
 | Left click or Space | Fire |
-| Right click or F | Bombs |
+| Right click or F | Your craft's trick. Light craft flip over and reverse direction. The dreadnought drops bombs |
+| Hold S while flipping | Flip over the top instead: gains height, costs speed |
 | C | Rocket, or the glider's tow balloon |
 | Mouse wheel | See further or closer |
 | L | Magnifier on or off |
-| R | Land, dock or let go. Landing works when the chevrons turn green |
+| R | Land, dock or let go. When chevrons turn green and a dotted line appears, press it and the craft lands itself |
 | Tab | Damage report |
-| Hold X | Bail out |
-| Esc | Pause and settings |
+| Hold X | Bail out. Nothing ever does this for you |
+| Esc | Pause and settings, or skip a replay |
 
 While falling: **1** parachute, **2** hang glider, **click** a craft to grapple it,
 hold **F** for the magnet, **Space** to jump off again. You need to own the gear.
+
+**Landing.** Every runway can be landed on from both ends. Close in, you must be
+lined up. Further out there is a wide cone, and directly overhead you can circle down.
+
+**When you are badly hit.** Losing a wing or the tail leaves you flying, only just. The
+screen flashes and tells you to hold X. Stay in too long and you go down with the craft,
+which ends the run.
+
+**Replays.** Your last moments, and the end of an ace or a boss, play back in slow motion.
+Pause with Esc to watch the last few seconds at any time.
 
 **The one idea to learn:** height and speed are the same money. Dive to get speed,
 climb to spend it. The small number beside an enemy is how many hundreds of feet
@@ -38,7 +49,9 @@ above (+) or below (-) you they are.
 2. **Duel.** One enemy. This is the test of whether the game is fun.
 3. **High ground**, then **Low ground.** The same fight from above and from below.
 4. **Rock chase.** Cat and mouse between islands.
-5. **War Zeppelin** and **Dragon** once the rest feels comfortable.
+5. **The big world.** Sightseeing. Trouble waits only near the fortress, the volcano,
+   the needles and the high castle.
+6. **War Zeppelin** and **Dragon** once the rest feels comfortable.
 
 ## Build your own map
 
@@ -59,8 +72,16 @@ The main map is `scenes/world_map.tscn`. The test levels are in `scenes/levels/`
    `war_zeppelin`, `dragon` or `player_start`.
 3. With it selected, change its **Altitude** in the Inspector on the right.
    Island shape, size and peak, and enemy type and number, are there too.
-4. Rotate a waystation to aim its runway. Keep rocks out of the pale wedge.
+4. Rotate a waystation to aim its runway. Keep rocks out of the two pale wedges.
 5. Press **Ctrl+S**, then **F6** to fly that map at once.
+
+**Add sights**
+Drag any `sight_...` piece onto an island: `castle`, `fortress`, `lake`, `forest`,
+`village`, `mountain`, `volcano`, `lighthouse`, `windmill`, `temple`, `stone_circle` or
+`statue`. It stands on whichever island is under it, so you do not set its height. If
+islands overlap on the map, set its **Altitude** near the one you mean. **Size** 0 means
+the usual size. Tick **River** on a lake and turn the piece to choose where the water runs
+off the edge. `scenes/levels/00_big_world.tscn` is a worked example.
 
 One editor unit is one foot. Colour shows height. To see only one layer of sky,
 click **Level** and set **Show From** and **Show To**.

@@ -2,7 +2,7 @@ extends Node
 # Checks that the rules do what they say. Run it with:
 #   godot --headless --fixed-fps 60 res://tests/run_tests.tscn
 # It opens the real flight scene, sets up a situation, and looks at the result.
-# An optional group name after -- runs only those: flight, combat, replay, landing, world, bailout, levels.
+# An optional group name after -- runs only those: flight, combat, replay, landing, world, bailout, sights, levels.
 
 var _passed: int = 0
 var _failed: Array[String] = []
@@ -32,7 +32,7 @@ func check(what: String, ok: bool, detail: Variant = "") -> void:
 func _run() -> void:
 	Rules.replay_on = false  # replays stop the clock, so only their own test wants them
 	var only: PackedStringArray = OS.get_cmdline_user_args()
-	for group in ["flight", "combat", "replay", "landing", "world", "bailout", "levels"]:
+	for group in ["flight", "combat", "replay", "landing", "world", "bailout", "sights", "levels"]:
 		if only.is_empty() or group in only:
 			await call("_test_" + group)
 
@@ -289,6 +289,7 @@ func _test_replay() -> void:
 	await frames(40)
 	check("a big kill is replayed", replay.playing and get_tree().paused)
 	check("with a stand-in for each craft", replay._actors.size() >= 2, replay._actors.size())
+	check("that is really drawn", replay._actors.values().all(func(a: WorldEntity) -> bool: return not a is Replay.Actor or a.airframe._item.is_valid()))
 	var health: float = p.damage.total_left()
 	var clock: float = Game.seconds
 	var length: int = 0
@@ -589,6 +590,44 @@ func _test_bailout() -> void:
 	await frames(3)
 	check("fall too far and the run ends", Game.sky._ended)
 	get_tree().paused = false
+
+
+# Every sight must build, stand on its island and be solid where it looks solid.
+func _test_sights() -> void:
+	for kind in LandmarkPlan.KINDS:
+		var plan: LandmarkPlan = LandmarkPlan.make(kind, 0.0, 0.4, 3)
+		check("%s has something to see" % kind, not plan.blocks.is_empty() or not plan.trees.is_empty() or not plan.shore.is_empty())
+		check("%s has its own map piece" % kind, load("res://scenes/map_pieces/sight_%s.tscn" % kind).instantiate().kind == kind)
+	await open("00_big_world")
+	var sights: int = 0
+	var placed: int = Game.sky.map.get_children().filter(func(n: Node) -> bool: return n is MapLandmark).size()
+	for island in Game.sky.all_islands:
+		sights += island.landmarks.size()
+		for sight in island.landmarks:
+			if sight.plan.kind == "castle":
+				var tower: Vector2 = island.pos + sight.at + Vector2(-42, 0).rotated(sight.plan.turn) * sight.plan.size / 230.0
+				check("%s's castle keep is solid" % island.title, island.is_solid_at(tower, island.altitude + 60.0) and not island.is_solid_at(tower, island.altitude + 900.0))
+			check("%s: its %s is on dry land" % [island.title, sight.plan.kind], island.surface_at(island.pos + sight.at) >= island.altitude)
+	check("every sight found an island", sights == placed and sights > 50, "%d of %d" % [sights, placed])
+	# Fly to each big island in turn: the slowest single frame is the hitch you would feel.
+	var p: Craft = Game.player
+	p.protected_time = 1000.0
+	Game.sky.input_locked = false
+	var worst: int = 0
+	for island in Game.sky.all_islands:
+		if island.radius < 1000.0:
+			continue
+		p.carried = true
+		p.pos = island.pos + Vector2(island.radius * 0.5, 0)
+		p.altitude = island.altitude + 1200.0
+		View.snap_to(p)
+		for i in 40:
+			var before: int = Time.get_ticks_msec()
+			await get_tree().process_frame
+			worst = maxi(worst, Time.get_ticks_msec() - before)
+	check("no stutter on reaching a big island", worst < 100, worst)
+	print("  slowest frame on reaching a big island took %d ms" % worst)
+	check("places are named as you reach them", Game.sky.all_islands.filter(func(i: Island) -> bool: return i.spotted).size() >= 1)
 
 
 func _test_levels() -> void:
