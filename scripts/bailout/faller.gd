@@ -8,6 +8,7 @@ enum { FREEFALL, PARACHUTE, GLIDER }
 var device: int = FREEFALL
 var fallen: float = 0.0
 var standing: bool = false
+var went_down_with_craft: bool = false  # flew into the ground: no soft landing
 var steer: Vector2 = Vector2.ZERO
 var _rope_to: Craft = null
 var _rope_time: float = 0.0
@@ -65,7 +66,9 @@ func _process(delta: float) -> void:
 	_touch_craft()
 	_touch_ground()
 	_keep_sky_busy(delta)
-	if fallen > Rules.fatal_fall_distance or altitude <= 0.0:
+	if altitude <= 0.0:
+		_hit_earth()
+	elif fallen > Rules.fatal_fall_distance:
 		Game.sky.end_run("You ran out of sky.")
 		set_process(false)
 	queue_redraw()
@@ -109,7 +112,7 @@ func throw_grapple(screen: Vector2) -> void:
 	for craft in Game.crafts:
 		if pos.distance_to(craft.pos) - craft.radius > Rules.grapple_range or absf(altitude - craft.altitude) > Rules.grapple_vertical_range:
 			continue
-		var gap: float = View.project(craft.pos, craft.altitude).distance_to(screen)
+		var gap: float = View.seen(craft.pos, craft.altitude).distance_to(screen)
 		if gap < best_gap:
 			best_gap = gap
 			best = craft
@@ -216,7 +219,7 @@ func _touch_ground() -> void:
 		altitude = top + 3.0
 		var soft: bool = -vertical_speed <= Rules.terminal_velocity * 0.4 or fallen <= Rules.unequipped_survivable_fall
 		if not soft:
-			Puff.smoke(pos, altitude, 0.3, 8.0)
+			_smash(altitude)
 			Game.sky.end_run("You hit the ground at %d feet per second." % -vertical_speed)
 			set_process(false)
 			return
@@ -233,6 +236,29 @@ func _touch_ground() -> void:
 		else:
 			Game.say("Safe, but nobody sells aeroplanes here.")
 		return
+
+
+func _hit_earth() -> void:
+	altitude = 0.0
+	var sea: bool = Game.sky.backdrop.is_sea(pos)
+	var where: String = "sea" if sea else "ground"
+	if -vertical_speed <= Rules.terminal_velocity * 0.4 and not went_down_with_craft:
+		Game.sky.end_run("You came down gently on the %s, but there is no way back up." % where)
+		if sea:
+			Splat.land(pos, 1.0, 10.0, Splat.WATER)
+	else:
+		if sea:
+			Splat.land(pos, 1.0, 26.0, Splat.WATER)
+		_smash(2.0)
+		Game.sky.end_run("You flew into the %s." % where if went_down_with_craft else "You hit the %s at %d feet per second." % [where, -vertical_speed])
+	set_process(false)
+
+
+func _smash(height: float) -> void:
+	Splat.land(pos, height, 20.0, Splat.BLOOD)
+	Sounds.play("crash")
+	View.add_shake(0.8)
+	modulate.a = 0.0  # there is not much left to draw
 
 
 # Run off the nearest edge and start falling again.

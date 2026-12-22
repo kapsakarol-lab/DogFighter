@@ -23,6 +23,7 @@ var bursts_left: int = 0
 var burst_time: float = 0.0
 var roughness: float = 1.0  # 1 = pilot is well; below that, cold and thin air dull the hands
 var extra_lift: float = 0.0  # set by vents each frame, then cleared
+@export var balloon_lean: float = 0.85  ## How far a balloon is drawn leaning, so you can see its basket. 0 = straight down.
 var carried: bool = false  # moved by something else: a landing, or an airship giving it a lift
 var protected_time: float = 0.0
 var last_attacker: Craft = null
@@ -131,6 +132,7 @@ func _process(delta: float) -> void:
 		velocity = flight.velocity
 		vertical_speed = flight.vertical_speed
 		_check_rock()
+		_check_earth()
 		_check_ramming()
 	extra_lift = 0.0
 	damage.step(delta, flight.speed > stats.top_speed() * Rules.dive_extinguish_speed and flight.pitch < -0.2)
@@ -156,12 +158,13 @@ func _apply_condition(delta: float) -> void:
 		flight.lift -= (1.0 - damage.average_usefulness("envelope")) * 62.0
 	burst_time = maxf(burst_time - delta, 0.0)
 	flight.boost = 0.0
+	flight.hoisted = burst_time > 0.0 and stats.burst_kind == "gas"
 	if burst_time > 0.0:
 		if stats.burst_kind == "rocket":
 			flight.boost = 260.0
 			Puff.fire(pos - Vector2.from_angle(flight.heading) * 15.0, altitude, 5.0)
 		else:
-			flight.lift += 105.0  # the tow balloon hauling the glider up
+			flight.lift += Rules.hoist_lift
 
 
 func _burn_fuel(delta: float) -> void:
@@ -184,7 +187,9 @@ func use_burst() -> void:
 	if bursts_left <= 0 or burst_time > 0.0:
 		return
 	bursts_left -= 1
-	burst_time = 1.1 if stats.burst_kind == "rocket" else 7.0
+	burst_time = 1.1 if stats.burst_kind == "rocket" else TowBalloon.TOW_SECONDS
+	if stats.burst_kind != "rocket":
+		TowBalloon.attach(self)
 	Sounds.play_at("whoosh", pos, altitude)
 
 
@@ -218,6 +223,13 @@ func _check_rock() -> void:
 			View.add_shake(0.9)
 			Game.say("You hit the island!", Game.BAD)
 		return
+
+
+# The old world at the bottom. Nothing survives flying into it.
+func _check_earth() -> void:
+	if altitude <= 4.0 and not _is_gone:
+		Splat.crater(pos, stats.length_ft)
+		destroy()
 
 
 func _check_ramming() -> void:
@@ -302,6 +314,10 @@ func sync_view() -> void:
 	airframe.pitch = flight.pitch
 	airframe.throttle = flight.engine_power
 	airframe.view_tilt = (pos - View.cam_pos) * (View.scale_at(altitude) / View.camera_height)
+	if stats.kind == "balloon":
+		# From straight above a balloon hides its own basket and could be a parasol.
+		# Lean the picture so the basket hangs into view.
+		airframe.view_tilt += Vector2(0.0, -balloon_lean)
 	if stats.model == "bird":
 		airframe.flap_amount = sin(Time.get_ticks_msec() * 0.011 + get_instance_id() % 7) * (3.0 if climb_input < 0.0 else 9.0)
 	# A craft well above you goes see-through instead of blotting out the fight.

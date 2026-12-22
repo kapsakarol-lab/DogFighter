@@ -105,6 +105,7 @@ func _draw_altimeter(body: WorldEntity) -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(box.position.x - 22, y - 6), Vector2(box.position.x - 10, y), Vector2(box.position.x - 22, y + 6)]), tone)
 	if is_instance_valid(Game.player):
 		_ribbon_line(box, middle, per_foot, body.altitude, Game.player.stats.ceiling, "CEILING", AMBER)
+	_ribbon_line(box, middle, per_foot, body.altitude, 0.0, "GROUND", RED)
 	for line in [["cold", Rules.cold_altitude, "COLD"], ["oxygen", Rules.oxygen_altitude, "THIN AIR"], ["pressure", Rules.pressure_altitude, "PRESSURE"]]:
 		if not Game.sky.vitals.is_safe_from(line[0]):
 			_ribbon_line(box, middle, per_foot, body.altitude, line[1], line[2], RED)
@@ -163,6 +164,7 @@ func _draw_craft_gauges(craft: Craft) -> void:
 		var lines: Array[String] = ["A / D  turn      S  climb      W  dive", "Q / E  throttle      Click or Space  fire      Tab  damage report"]
 		if Game.invert_climb:
 			lines[0] = "A / D  turn      W  climb      S  dive"
+		lines.append("Mouse wheel  see further or closer      L  magnifier on or off")
 		if "bombs" in craft.stats.weapons:
 			lines.append("Right click or F  drop bombs      Mouse  aims the turrets")
 		for i in lines.size():
@@ -172,6 +174,8 @@ func _draw_craft_gauges(craft: Craft) -> void:
 func _rock_ahead(craft: Craft) -> bool:
 	if craft.carried or craft.protected_time > 0.0 or Game.sky.landable_island() != null:
 		return false
+	if craft.altitude + craft.vertical_speed * 2.0 < 0.0:  # the ground
+		return true
 	for look in [0.4, 0.8, 1.3]:
 		for island in Game.islands:
 			if island.is_solid_at(craft.pos + craft.velocity * look, craft.altitude + craft.vertical_speed * look):
@@ -225,7 +229,7 @@ func _draw_nearest_waystation(body: WorldEntity) -> void:
 		var reach := Vector2(size.x * 0.5 - 190, size.y * 0.5 - 116)
 		var direction: Vector2 = way.normalized()
 		var at: Vector2 = center + direction * minf(reach.x / maxf(absf(direction.x), 0.01), reach.y / maxf(absf(direction.y), 0.01))
-		var on_screen: Vector2 = View.project(island.pos, island.altitude)
+		var on_screen: Vector2 = View.seen(island.pos, island.altitude)
 		if View.is_on_screen(on_screen, -90.0) and absf(island.altitude - body.altitude) < 3000.0:
 			at = on_screen + Vector2(0, -30)
 		else:
@@ -280,7 +284,7 @@ func _vignette(tone: Color, depth: float) -> void:
 
 
 func _draw_fall(faller: Faller) -> void:
-	var left: float = maxf(Rules.fatal_fall_distance - faller.fallen, 0.0)
+	var left: float = clampf(Rules.fatal_fall_distance - faller.fallen, 0.0, maxf(faller.altitude, 0.0))
 	var box := Rect2(size.x * 0.5 - 200, size.y - 58, 400, 14)
 	if not faller.standing:
 		draw_rect(box.grow(3), Color(INK, 0.7))

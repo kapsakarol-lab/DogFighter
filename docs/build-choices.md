@@ -14,6 +14,14 @@ Claude decided so the build could continue. Overrule any of them.
 | Enemies take turns attacking | Six at once was unreadable |
 | Wind does not push planes, only balloons | Drift made aiming feel broken. There is a dial for it in Rules |
 
+| You see 1,500 ft of sky, not the doc's 600 | You said planes came out of nowhere. A magnifier keeps your own plane at a readable size |
+| The magnifier squeezes the picture at its rim | A plain magnifying glass hides a band of sky behind its edge, and enemies would vanish in it. The price is that planes look squashed for a moment as they cross |
+| Hanging from the tow balloon, you can swing the nose with A and D but not steer | You choose where you dive off when it lets go. Shots can pop the balloon |
+
+## Pinned, to work out together
+
+- **Free fall without gear** lasts too long and gives too little control. Not changed yet.
+
 ## Placeholders
 
 - All craft, enemy, island and shop names, and every price and health number.
@@ -47,5 +55,6 @@ saving between runs, the log, and unlocking craft. All craft are available at on
    the fights. They may need their own levels, or cutting.
 6. **Bosses are untuned.** The bot lost to both. The zeppelin should be fair if you
    attack from above. The dragon may be too hard.
-7. **Speed on your computer is unknown.** Game logic took 3 to 6 ms a frame here,
-   which is fine, but drawing could not be measured without a real graphics card.
+7. **Speed on your computer is unknown.** Game logic took 3 to 6 ms a frame here
+   at the old view width. The wider view costs a little more, and the magnifier draws the
+   middle of the screen twice. Drawing could not be measured without a real graphics card.

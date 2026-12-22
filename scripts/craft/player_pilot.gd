@@ -22,7 +22,7 @@ func _process(_delta: float) -> void:
 	craft.climb_input = _axis([KEY_W, KEY_UP], [KEY_S, KEY_DOWN]) * (-1.0 if Game.invert_climb else 1.0)
 	craft.arms.trigger = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_physical_key_pressed(KEY_SPACE)
 	craft.arms.bomb_trigger = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_F)
-	var mouse_spot: Vector2 = View.unproject(craft.get_viewport().get_mouse_position(), craft.altitude)
+	var mouse_spot: Vector2 = View.unproject(View.from_lens(craft.get_viewport().get_mouse_position()), craft.altitude)
 	craft.arms.aim_direction = (mouse_spot - craft.pos).normalized()
 	if Game.sky.vitals.unconscious:
 		craft.turn_input = 0.0

@@ -28,6 +28,11 @@ func _process(delta: float) -> void:
 			Puff.spark(craft.pos.lerp(pos, 0.5), altitude)
 			queue_free()
 			return
+	for balloon in TowBalloon.flying:
+		if is_instance_valid(shooter) and shooter.is_hostile_to(balloon.craft) and balloon.is_hit(before, pos, altitude):
+			balloon.take_hit(damage)
+			queue_free()
+			return
 	for island in Game.islands:
 		if island.is_solid_at(pos, altitude):
 			Puff.smoke(pos, altitude, 0.3, 3.0)

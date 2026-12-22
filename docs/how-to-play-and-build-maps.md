@@ -17,7 +17,9 @@ line about a missing font during that first import is harmless.
 | Q / E | Throttle down / up |
 | Left click or Space | Fire |
 | Right click or F | Bombs |
-| C | Rocket or gas burst, on the craft that have one |
+| C | Rocket, or the glider's tow balloon |
+| Mouse wheel | See further or closer |
+| L | Magnifier on or off |
 | R | Land, dock or let go. Landing works when the chevrons turn green |
 | Tab | Damage report |
 | Hold X | Bail out |
@@ -73,6 +75,11 @@ The red ring around a patrol is how close you must come before it appears.
 | Any craft's speed, turning, health, guns | `data/craft_stats.csv` | |
 | Enemy types and where they appear | `data/enemies.csv` | |
 | Shop items and prices | `data/upgrades.csv` | |
+
+The magnifier around your plane is in View, under **Lens**: how big the circle is,
+how much it magnifies, and how much of it is flat. **View Width Ft** is how much sky
+you see. The wheel changes it only until you close the game, so once you find a
+width you like, type it there.
 
 Three dials to try first: **Gravity** in Rules (weight), **Camera Height** in View
 (lower makes depth more dramatic), and the `agility_speed` column in

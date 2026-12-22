@@ -22,6 +22,7 @@ var _ended: bool = false
 var _cleared: bool = false
 var _quiet_time: float = 0.0
 
+@onready var backdrop: Backdrop = $Backdrop
 @onready var hud: Hud = $Overlay/Hud
 @onready var shop: Shop = $Overlay/Shop
 @onready var end_panel: EndPanel = $Overlay/EndPanel
@@ -311,10 +312,14 @@ func _on_player_lost(craft: Craft) -> void:
 	faller.pos = craft.pos
 	faller.altitude = craft.altitude + 8.0
 	faller.velocity = craft.velocity * 0.6
+	if craft.altitude < 10.0:
+		faller.went_down_with_craft = true
+		faller.altitude = 0.0
 	Game.faller = faller
 	View.subject = faller
 	add_child.call_deferred(faller)
-	Game.say("Bail out!", Game.BAD)
+	if not faller.went_down_with_craft:
+		Game.say("Bail out!", Game.BAD)
 
 
 func end_run(reason: String) -> void:

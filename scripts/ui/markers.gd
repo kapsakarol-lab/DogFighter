@@ -46,13 +46,13 @@ func _mark(craft: Craft, body: WorldEntity) -> void:
 		return
 	var hostile: bool = craft.faction in ["bandit", "beast"]
 	var tone: Color = Color("ff7a62") if hostile else Color("9be38f")
-	var at: Vector2 = View.project(craft.pos, craft.altitude)
+	var at: Vector2 = View.seen(craft.pos, craft.altitude)
 	var bands: int = roundi(gap / Rules.band_height)
 
 	if not View.is_on_screen(at, -24.0):
 		_edge_arrow(at, tone, bands)
 		return
-	var r: float = clampf(craft.stats.length_ft * 0.5 * View.scale_at(craft.altitude) * View.pixels_per_foot(), 12.0, 90.0) + 8.0
+	var r: float = clampf(craft.stats.length_ft * 0.5 * View.scale_at(craft.altitude) * View.pixels_per_foot() * View.lens_zoom_at(View.project(craft.pos, craft.altitude)), 12.0, 90.0) + 8.0
 	var tag: Vector2 = at + Vector2(r * 0.8, -r * 0.8)
 	if bands != 0:
 		var up: float = -1.0 if bands > 0 else 1.0
@@ -61,7 +61,7 @@ func _mark(craft: Craft, body: WorldEntity) -> void:
 	# A thread to the spot on YOUR level that it is directly over or under. That
 	# spot, not the picture, is where it really is relative to your guns.
 	if show_height_lines and absf(gap) > 45.0 and absf(gap) < 420.0:
-		var level_spot: Vector2 = View.project(craft.pos, body.altitude)
+		var level_spot: Vector2 = View.seen(craft.pos, body.altitude)
 		draw_line(at, level_spot, Color(tone, 0.4), 1.5)
 		draw_arc(level_spot, 5.0, 0, TAU, 12, Color(tone, 0.55), 1.5)
 	if not hostile or not is_instance_valid(Game.player):
@@ -76,7 +76,7 @@ func _mark(craft: Craft, body: WorldEntity) -> void:
 	if answer["level"] and answer["in_range"]:
 		_brackets(at, r)
 		if show_lead_ring:
-			var lead: Vector2 = View.project(answer["lead"], body.altitude)
+			var lead: Vector2 = View.seen(answer["lead"], body.altitude)
 			draw_arc(lead, 7.0, 0, TAU, 20, Color("ffe27a"), 2.0)
 			draw_circle(lead, 1.8, Color("ffe27a"))
 
@@ -108,7 +108,7 @@ func _draw_bomb_sight(craft: Craft) -> void:
 			level = maxf(level, other.altitude)
 	if level < 0.0:
 		return
-	var spot: Vector2 = View.project(Bomb.landing_point(craft, craft.altitude - level), level)
+	var spot: Vector2 = View.seen(Bomb.landing_point(craft, craft.altitude - level), level)
 	var tone := Color("ffe27a")
 	draw_arc(spot, 15.0, 0, TAU, 28, tone, 2.0)
 	draw_line(spot - Vector2(22, 0), spot + Vector2(22, 0), tone, 1.5)

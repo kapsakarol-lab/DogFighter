@@ -21,6 +21,12 @@ extends Node
 @export var stall_recovery_pitch_deg: float = 32.0  ## How hard the nose drops in a stall.
 @export var wind_effect_on_planes: float = 0.0  ## 0 = only balloons care about wind. Try 0.2 for drifting dogfights.
 
+@export_group("Tow balloon")
+@export var hoist_lift: float = 105.0  ## Feet per second straight up while the glider hangs from its balloon.
+@export var hoist_drag: float = 0.1  ## How fast the drift dies away. 0 = keeps its momentum for ever.
+@export var hoist_nose_down_deg: float = 62.0  ## How steeply it hangs.
+@export var hoist_swing_deg: float = 70.0  ## Degrees per second A and D can swing the hanging nose.
+
 @export_group("Guns")
 @export var bullet_speed: float = 1150.0
 @export var gun_range: float = 720.0

@@ -113,6 +113,18 @@ func _test_flight() -> void:
 	p.use_burst()
 	await hold(p, 0, 0, 7.0)
 	check("tow balloon lifts the glider", p.altitude > level + 300.0, p.altitude - level)
+	await hold(p, 0, 0, 2.0)
+	check("the glider flies on after the tow", not p.flight.hoisted and not p.flight.stalled, p.flight.speed)
+	var way: Vector2 = p.velocity.normalized()
+	var start: Vector2 = p.pos
+	p.use_burst()
+	await hold(p, 0, 0, 2.0)
+	check("hoisted, it hangs nose down", p.flight.pitch < -0.9, p.flight.pitch)
+	check("and drifts on the way it was going", (p.pos - start).normalized().dot(way) > 0.99 and p.pos.distance_to(start) > 200.0, p.pos - start)
+	check("the balloon is really there", TowBalloon.flying.size() == 1 and TowBalloon.flying[0].altitude > p.altitude)
+	TowBalloon.flying[0].take_hit(99.0)
+	await frames(3)
+	check("popping it ends the tow", TowBalloon.flying.is_empty() and not p.flight.hoisted)
 
 	p = await empty_sky("balloon")
 	level = p.altitude
@@ -147,6 +159,7 @@ func shoot_for(p: Craft, seconds: float) -> void:
 
 
 func _test_combat() -> void:
+	await _test_lens()
 	var p: Craft = await empty_sky("red_baron")
 	var target: Craft = foe(p.pos + Vector2(620, 0), p.altitude + 20.0)
 	await shoot_for(p, 0.4)
@@ -310,6 +323,43 @@ func press_row(shop: Shop, label: String) -> void:
 					return
 
 
+# Markers and mouse go through the same bend as the picture.
+func _test_lens() -> void:
+	var p: Craft = await empty_sky("red_baron")
+	await frames(10)
+	var center: Vector2 = View.lens_center()
+	var worst: float = 0.0
+	var last: float = -1.0
+	var in_order: bool = true
+	for i in 60:
+		var plain: Vector2 = center + Vector2(View.lens_radius_px() * 1.2 * i / 60.0, 0).rotated(0.7)
+		var eye: Vector2 = View.through_lens(plain)
+		worst = maxf(worst, View.from_lens(eye).distance_to(plain))
+		in_order = in_order and eye.distance_to(center) > last
+		last = eye.distance_to(center)
+	check("lens and back again lands on the same spot", View.lens_active() and worst < 0.5, worst)
+	check("the lens hides nothing at its edge", in_order)
+	var ahead: Vector2 = View.seen(p.pos + Vector2.from_angle(0.4) * 150.0, p.altitude) - center
+	var width: float = View.view_width_ft
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	get_viewport().push_input(wheel)
+	check("the wheel zooms out", View.view_width_ft > width, View.view_width_ft)
+	View.view_width_ft = width
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_L
+	key.pressed = true
+	get_viewport().push_input(key)
+	check("L puts the magnifier away", not View.lens_active())
+	View.lens_on = true
+	check("the lens keeps directions true", absf(ahead.angle() - 0.4) < 0.02, ahead.angle())
+
+
+func _splats() -> int:
+	return Game.sky.get_children().filter(func(n: Node) -> bool: return n is Splat).size()
+
+
 func _test_bailout() -> void:
 	var p: Craft = await empty_sky("red_baron")
 	Game.gear = {"parachute": true, "pistol": true, "grapple": true, "magnet": true}
@@ -328,11 +378,24 @@ func _test_bailout() -> void:
 	await frames(2)
 	var prey: Craft = Game.sky.director.spawn_one(Table.find("res://data/enemies.csv", "scout"), f.pos + Vector2(150, 0), f.altitude - 40.0, 0.0)
 	await frames(2)
-	f.throw_grapple(View.project(prey.pos, prey.altitude))
+	f.throw_grapple(View.seen(prey.pos, prey.altitude))
 	await frames(90)
 	check("grapple and pistol steal the craft", Game.player == prey and prey.faction == "player", Game.player)
 	await hold(prey, 1, 0, 1.0)
 	check("the stolen craft flies", prey.velocity.length() > 80.0)
+
+	p = await empty_sky("red_baron", 500.0)
+	p.get_node("Pilot").set_process(false)
+	p.climb_input = -1.0
+	await frames(60 * 5)
+	check("flying into the ground ends the run", Game.player == null and Game.sky._ended, p)
+	check("and leaves a mark", _splats() >= 2, _splats())
+	p = await empty_sky("red_baron", 900.0)
+	p.destroy()
+	await frames(4)
+	Game.faller.vertical_speed = -120.0
+	await frames(60 * 7)
+	check("a pilot falling to the ground is a splat", Game.sky._ended and _splats() >= 1, _splats())
 
 	await open("02_landing")
 	Game.player.destroy()

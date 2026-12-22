@@ -187,6 +187,20 @@ func _build_balloon(main: Color, accent: Color) -> void:
 		outline.append(Vector2.from_angle(TAU * i / 18) * 23)
 
 
+# The glider's tail balloon: a striped teardrop with its neck at the origin.
+func _build_tow_balloon(main: Color, accent: Color) -> void:
+	var gores: int = 12
+	var rings: Array[Vector2] = [Vector2(1.5, 0), Vector2(9, 7), Vector2(15, 16), Vector2(16, 23), Vector2(12, 31), Vector2(5, 35), Vector2(0.4, 36)]
+	for i in rings.size() - 1:
+		for g in gores:
+			var a: Vector2 = Vector2.from_angle(TAU * g / gores)
+			var b: Vector2 = Vector2.from_angle(TAU * (g + 1) / gores)
+			_quad(Vector3(a.x * rings[i].x, a.y * rings[i].x, rings[i].y), Vector3(b.x * rings[i].x, b.y * rings[i].x, rings[i].y),
+				Vector3(b.x * rings[i + 1].x, b.y * rings[i + 1].x, rings[i + 1].y), Vector3(a.x * rings[i + 1].x, a.y * rings[i + 1].x, rings[i + 1].y), main if g % 2 == 0 else accent)
+	for i in 14:
+		outline.append(Vector2.from_angle(TAU * i / 14) * 16)
+
+
 func _hull(length: float, radius: float, main: Color, accent: Color, sides: int) -> void:
 	var ribs: Array[Vector4] = []
 	for i in 11:

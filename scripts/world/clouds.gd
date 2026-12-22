@@ -10,7 +10,7 @@ extends Node2D
 @export var puffs_max: int = 10
 @export var opacity: float = 0.8
 @export var depth_below: float = 3300.0
-@export var wind_drift: float = 0.0
+@export var solid_within: float = 450.0  ## Clouds nearer to your height than this get full depth.
 
 
 class Lump extends Sprite2D:
@@ -20,7 +20,17 @@ class Lump extends Sprite2D:
 	var tone: Color
 
 
-var _live: Dictionary = {}  # which grid cell -> its puffs
+# One cloud. Close to your level every puff is placed by its own height, which is
+# what makes climbing through a cloud look solid. Far below nobody can tell, so
+# the whole clump moves as one piece. That saves most of the work in a wide view.
+class Clump extends Node2D:
+	var puffs: Array[Lump] = []
+	var at: Vector2
+	var height: float
+	var as_one: bool = false
+
+
+var _live: Dictionary = {}  # which grid cell -> its Clump, or null for clear sky
 var _spare: Array[Lump] = []
 var _clock: float = 0.0
 
@@ -50,67 +60,101 @@ func _refresh_cells() -> void:
 				wanted[Vector3i(cx, cy, cz)] = true
 	for cell in _live.keys():
 		if not wanted.has(cell):
-			for puff in _live[cell]:
-				puff.visible = false
-				_spare.append(puff)
+			if _live[cell] != null:
+				var clump: Clump = _live[cell]
+				for puff in clump.puffs:
+					clump.remove_child(puff)
+					_spare.append(puff)
+				clump.queue_free()
 			_live.erase(cell)
 	for cell in wanted:
 		if not _live.has(cell):
 			_live[cell] = _grow(cell)
 
 
-func _grow(cell: Vector3i) -> Array[Lump]:
-	var result: Array[Lump] = []
+func _grow(cell: Vector3i) -> Clump:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash(cell)
 	var height: float = cell.z * cell_size.z
 	# Thinner and rarer with altitude: above 40,000 ft there is almost nothing.
 	if dice.randf() > chance * lerpf(1.0, 0.25, clampf(height / 45000.0, 0.0, 1.0)):
-		return result
+		return null
+	var clump := Clump.new()
 	var center := Vector3((cell.x + dice.randf()) * cell_size.x, (cell.y + dice.randf()) * cell_size.y, height + dice.randf() * cell_size.z)
+	clump.at = Vector2(center.x, center.y)
+	clump.height = center.z + 35.0
 	var stretch: float = dice.randf_range(70, 210)
 	var direction: Vector2 = Vector2.from_angle(dice.randf() * TAU)
 	var count: int = dice.randi_range(puffs_min, puffs_max)
 	for i in count:
 		var t: float = float(i) / count - 0.5
-		var puff: Lump = _spare.pop_back() if not _spare.is_empty() else _new_puff()
+		var puff: Lump = _spare.pop_back() if not _spare.is_empty() else Lump.new()
+		puff.texture = Art.cloud_puff()
 		var out: Vector2 = direction * t * stretch * 2.4 + direction.orthogonal() * dice.randf_range(-0.5, 0.5) * stretch
 		var rise: float = dice.randf_range(0.0, 1.0)
 		puff.at = Vector2(center.x, center.y) + out
 		puff.height = center.z + rise * 70.0
 		puff.size = dice.randf_range(0.55, 1.0) * stretch * (1.0 - absf(t)) * 2.3 / 128.0
 		puff.tone = Color(0.80, 0.86, 0.92).lerp(Color(1, 0.99, 0.96), rise)  # lit on top, shaded below
-		result.append(puff)
-	return result
-
-
-func _new_puff() -> Lump:
-	var puff := Lump.new()
-	puff.texture = Art.cloud_puff()
-	add_child(puff)
-	return puff
+		puff.visible = true
+		clump.puffs.append(puff)
+		clump.add_child(puff)
+	add_child(clump)
+	return clump
 
 
 func _place() -> void:
 	var foot: float = View.pixels_per_foot()
 	for cell in _live:
-		var puffs: Array[Lump] = _live[cell]
-		if puffs.is_empty():
+		if _live[cell] == null:
 			continue
-		# If the clump is nowhere near the screen, skip the lot.
-		var middle: Lump = puffs[puffs.size() / 2]
-		var on_screen: bool = View.is_on_screen(View.project(middle.at, middle.height), 620.0 * View.scale_at(middle.height) * foot)
-		for puff in puffs:
-			var above: float = puff.height - View.cam_alt
-			var alpha: float = opacity
-			if above > -30.0:  # at or over your level: thin out so the fight stays visible
-				alpha *= lerpf(1.0, 0.36, clampf((above + 30.0) / 130.0, 0.0, 1.0)) * (1.0 - smoothstep(200.0, 400.0, above))
-			alpha *= smoothstep(-depth_below, -depth_below * 0.8, above)
-			puff.visible = on_screen and alpha > 0.01
-			if not puff.visible:
-				continue
-			var s: float = puff.size * View.scale_at(puff.height) * foot
-			puff.position = View.project(puff.at, puff.height)
-			puff.scale = Vector2(s, s)
-			puff.z_index = View.depth_index(puff.height)
-			puff.modulate = Color(puff.tone, alpha)
+		var clump: Clump = _live[cell]
+		var size: float = View.scale_at(clump.height) * foot
+		var spot: Vector2 = View.project(clump.at, clump.height)
+		var above: float = clump.height - View.cam_alt
+		clump.visible = above > -depth_below and View.is_on_screen(spot, 620.0 * size)
+		if not clump.visible:
+			continue
+		var together: bool = above < -solid_within
+		if together:
+			if not clump.as_one:
+				for puff in clump.puffs:
+					puff.position = puff.at - clump.at
+					puff.scale = Vector2(puff.size, puff.size)
+					puff.z_index = 0
+					puff.modulate = puff.tone
+					puff.visible = true
+			clump.position = spot
+			clump.scale = Vector2(size, size)
+			clump.z_index = View.depth_index(clump.height)
+			clump.modulate.a = opacity * smoothstep(-depth_below, -depth_below * 0.8, above)
+		else:
+			if clump.as_one:
+				clump.position = Vector2.ZERO
+				clump.scale = Vector2.ONE
+				clump.z_index = 0
+				clump.modulate.a = 1.0
+			_place_puffs(clump, foot)
+		clump.as_one = together
+
+
+func _place_puffs(clump: Clump, foot: float) -> void:
+	for puff in clump.puffs:
+		var above: float = puff.height - View.cam_alt
+		var alpha: float = opacity
+		if above > -30.0:  # at or over your level: thin out so the fight stays visible
+			alpha *= lerpf(1.0, 0.36, clampf((above + 30.0) / 130.0, 0.0, 1.0)) * (1.0 - smoothstep(200.0, 400.0, above))
+		puff.visible = alpha > 0.01
+		if not puff.visible:
+			continue
+		var s: float = puff.size * View.scale_at(puff.height) * foot
+		puff.position = View.project(puff.at, puff.height)
+		puff.scale = Vector2(s, s)
+		puff.z_index = View.depth_index(puff.height)
+		puff.modulate = Color(puff.tone, alpha)
+
+
+func _exit_tree() -> void:
+	for puff in _spare:  # these are parked outside the scene, so nothing else frees them
+		puff.free()
+	_spare.clear()

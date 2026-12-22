@@ -29,6 +29,7 @@ var control: float = 1.0
 var pull: float = 0.0  # a broken wing drags you to one side
 var lift: float = 0.0  # ft/s of free climb: vents, tow balloons, holed envelopes (negative)
 var boost: float = 0.0  # extra ft/s^2 from a rocket
+var hoisted: bool = false  # hanging by the tail from a tow balloon
 var motor: float = 0.0  # balloons and gliders only: propeller speed fitted as an upgrade
 
 
@@ -44,6 +45,9 @@ func shift_gear(step: int) -> void:
 
 # Moves one frame and returns the change as (x, y, altitude).
 func step(delta: float, altitude: float, turn_input: float, climb_input: float) -> Vector3:
+	if hoisted:
+		_hang(delta, turn_input)
+		return Vector3(velocity.x, velocity.y, vertical_speed) * delta
 	match stats.kind:
 		"balloon":
 			_fly_balloon(delta, altitude, turn_input, climb_input)
@@ -138,6 +142,20 @@ func _fly_balloon(delta: float, altitude: float, turn_input: float, climb_input:
 	velocity = velocity.lerp(drift, 1.0 - exp(-stats.grip * delta))
 	speed = velocity.length()
 	track = velocity.angle()
+
+
+# On the tow balloon: nose down, tail up, no wings to steer with. Like the hot air
+# balloon it goes where it was already going. You can only swing the nose round
+# to choose which way you will dive off when it lets go.
+func _hang(delta: float, turn_input: float) -> void:
+	velocity *= exp(-Rules.hoist_drag * delta)
+	vertical_speed = lerpf(vertical_speed, lift, 1.0 - exp(-2.2 * delta))
+	heading = wrapf(heading + deg_to_rad(Rules.hoist_swing_deg) * turn_input * delta, -PI, PI)
+	bank = lerpf(bank, 0.0, 1.0 - exp(-3.0 * delta))
+	pitch = lerpf(pitch, -deg_to_rad(Rules.hoist_nose_down_deg), 1.0 - exp(-4.0 * delta))
+	speed = maxf(velocity.length(), stats.stall_speed * 1.35)  # enough to fly away on
+	track = velocity.angle()
+	stalled = false
 
 
 func _fly_airship(delta: float, altitude: float, turn_input: float, climb_input: float) -> void:

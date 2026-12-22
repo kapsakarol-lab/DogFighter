@@ -38,6 +38,7 @@ This section exists so a fresh session (or a human) can pick up mid-project with
 **Architecture:**
 - **Units are feet everywhere.** `pos` is x/y in feet and `altitude` is a float. Nothing else sets screen positions: `View` (autoload) projects every `WorldEntity` with real perspective (scale AND parallax) from a camera 600 ft above the player that lags behind height changes. That lag and the parallax are what make climbing visible.
 - **Autoloads** (`scenes/autoload/`, scene-wrapped so values are editable in the Inspector): `Rules` (all world tunables), `View` (camera), `Sounds`. `Game` holds the state of the current run.
+- **The lens** (`scripts/ui/lens.gd`, `lens.gdshader`): the world is wide, and a circle round the player is drawn again close up. Anything drawn on the overlay must use `View.seen()`, not `View.project()`, and mouse positions go through `View.from_lens()`.
 - **Data:** `data/craft_stats.csv`, `enemies.csv`, `upgrades.csv`, read by column name through `scripts/core/table.gd`. A new craft or enemy is a new row.
 - **Flight** (`scripts/craft/flight_model.gd`): height and speed are one currency. Player and AI both only set `turn_input`, `climb_input` and gear, so they obey the same physics.
 - **Damage** (`damage_model.gd`): named sections from the CSV `sections` column. Each hurts what it does. Fires spread and are put out by diving.
@@ -50,6 +51,7 @@ This section exists so a fresh session (or a human) can pick up mid-project with
 - `tests/battle.tscn` lets a bot fly a level and reports the result. `tests/film.tscn` saves pictures from a scripted flight. Usage is at the top of each script.
 
 **Open, needs Karol:**
+- Unequipped free fall is too long with too little control. Karol pinned this to work out together, so do not retune it alone.
 - Is Duel fun? Everything else depends on it.
 - Gravity, `agility_speed`, camera height and boss difficulty need tuning by hand.
 - Overrule anything in `docs/build-choices.md`.

@@ -42,5 +42,8 @@ func _process(delta: float) -> void:
 			Sounds.play_at("explosion", pos, altitude)
 			queue_free()
 			return
-	if altitude < 0.0 or altitude < View.cam_alt - View.draw_depth:
+	if altitude <= 0.0:
+		Splat.crater(pos, _size)
+		queue_free()
+	elif altitude < View.cam_alt - View.draw_depth:
 		queue_free()

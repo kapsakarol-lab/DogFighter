@@ -182,6 +182,8 @@ func _steer(spot: Vector2, height: float, firmness: float = 1.0, distance: float
 
 
 func _avoid_rock() -> void:
+	if craft.altitude + craft.vertical_speed * 2.5 < 220.0:  # the ground
+		craft.climb_input = 1.0
 	for look in [0.5, 1.1, 1.8]:
 		var ahead: Vector2 = craft.pos + craft.velocity * look
 		var height: float = craft.altitude + craft.vertical_speed * look
