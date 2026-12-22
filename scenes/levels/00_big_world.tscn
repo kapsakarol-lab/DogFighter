@@ -1,0 +1,737 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/world_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/waystation.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/island.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/mountain.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/vent_island.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/ruin.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/storm.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/merchant_airship.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/enemy_patrol.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_lake.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_forest.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_village.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_castle.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_fortress.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_mountain.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_volcano.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_lighthouse.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_windmill.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_temple.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_stone_circle.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/sight_statue.tscn" id="21"]
+
+[node name="BigWorld" type="Node2D"]
+script = ExtResource("1")
+title = "The big world"
+blurb = "Go sightseeing. Big islands with lakes, castles, forests and a volcano. Trouble only waits at a few of them."
+name_the_places = true
+scatter_rocks = 300
+scatter_radius = 11500.0
+scatter_lowest = 3000.0
+scatter_highest = 13000.0
+
+[node name="Homestead" parent="." instance=ExtResource("2")]
+position = Vector2(0, 0)
+altitude = 5000.0
+title = "Homestead"
+radius = 1100.0
+peak = 0.0
+shape_number = 101
+
+[node name="HomesteadVillage" parent="." instance=ExtResource("12")]
+position = Vector2(520, -560)
+altitude = 5000.0
+shape_number = 102
+size = 230.0
+
+[node name="HomesteadLake" parent="." instance=ExtResource("10")]
+position = Vector2(-430, 540)
+altitude = 5000.0
+shape_number = 103
+size = 270.0
+
+[node name="HomesteadForest" parent="." instance=ExtResource("11")]
+position = Vector2(480, 560)
+altitude = 5000.0
+shape_number = 104
+size = 330.0
+
+[node name="HomesteadWindmill" parent="." instance=ExtResource("18")]
+position = Vector2(-560, -430)
+altitude = 5000.0
+shape_number = 105
+
+[node name="HomesteadWindmill2" parent="." instance=ExtResource("18")]
+position = Vector2(-420, -600)
+altitude = 5000.0
+shape_number = 106
+
+[node name="HomesteadForest2" parent="." instance=ExtResource("11")]
+position = Vector2(-800, -60)
+altitude = 5000.0
+shape_number = 107
+size = 200.0
+
+[node name="Kingsmere" parent="." instance=ExtResource("3")]
+position = Vector2(4500, -1700)
+altitude = 5200.0
+title = "Kingsmere"
+radius = 2400.0
+peak = 0.0
+shape_number = 108
+
+[node name="KingsmereLake" parent="." instance=ExtResource("10")]
+position = Vector2(4750, -1350)
+rotation = 2.45
+altitude = 5200.0
+shape_number = 109
+size = 640.0
+river = true
+
+[node name="KingsmereCastle" parent="." instance=ExtResource("13")]
+position = Vector2(3880, -2320)
+rotation = 0.75
+altitude = 5200.0
+shape_number = 110
+size = 330.0
+
+[node name="KingsmereVillage" parent="." instance=ExtResource("12")]
+position = Vector2(5480, -2480)
+rotation = 0.5
+altitude = 5200.0
+shape_number = 111
+size = 260.0
+
+[node name="KingsmereVillage2" parent="." instance=ExtResource("12")]
+position = Vector2(3150, -1140)
+rotation = 1.2
+altitude = 5200.0
+shape_number = 112
+size = 220.0
+
+[node name="KingsmereForest" parent="." instance=ExtResource("11")]
+position = Vector2(5950, -1200)
+altitude = 5200.0
+shape_number = 113
+size = 520.0
+
+[node name="KingsmereForest2" parent="." instance=ExtResource("11")]
+position = Vector2(2950, -2220)
+altitude = 5200.0
+shape_number = 114
+size = 380.0
+
+[node name="KingsmereForest3" parent="." instance=ExtResource("11")]
+position = Vector2(4650, -3250)
+altitude = 5200.0
+shape_number = 115
+size = 460.0
+
+[node name="KingsmereWindmill" parent="." instance=ExtResource("18")]
+position = Vector2(6000, -2120)
+altitude = 5200.0
+shape_number = 116
+
+[node name="KingsmereWindmill2" parent="." instance=ExtResource("18")]
+position = Vector2(5920, -2300)
+altitude = 5200.0
+shape_number = 117
+
+[node name="KingsmereMountain" parent="." instance=ExtResource("15")]
+position = Vector2(5060, -140)
+altitude = 5200.0
+shape_number = 118
+size = 430.0
+
+[node name="Lowmere" parent="." instance=ExtResource("3")]
+position = Vector2(3000, 500)
+altitude = 3700.0
+title = "Lowmere"
+radius = 800.0
+peak = 0.0
+shape_number = 119
+
+[node name="LowmereLake" parent="." instance=ExtResource("10")]
+position = Vector2(3150, 350)
+altitude = 3700.0
+shape_number = 120
+size = 330.0
+
+[node name="LowmereForest" parent="." instance=ExtResource("11")]
+position = Vector2(2650, 800)
+altitude = 3700.0
+shape_number = 121
+size = 260.0
+
+[node name="LowmereVillage" parent="." instance=ExtResource("12")]
+position = Vector2(3250, 930)
+altitude = 3700.0
+shape_number = 122
+size = 150.0
+
+[node name="Ironhold" parent="." instance=ExtResource("3")]
+position = Vector2(1300, -5400)
+altitude = 7000.0
+title = "Ironhold"
+radius = 1300.0
+peak = 0.0
+shape_number = 123
+
+[node name="IronholdFortress" parent="." instance=ExtResource("14")]
+position = Vector2(1450, -5400)
+rotation = 0.3
+altitude = 7000.0
+shape_number = 124
+size = 430.0
+
+[node name="IronholdMountain" parent="." instance=ExtResource("15")]
+position = Vector2(500, -5180)
+altitude = 7000.0
+shape_number = 125
+size = 360.0
+
+[node name="IronholdForest" parent="." instance=ExtResource("11")]
+position = Vector2(1000, -6200)
+altitude = 7000.0
+shape_number = 126
+size = 300.0
+
+[node name="IronholdVillage" parent="." instance=ExtResource("12")]
+position = Vector2(1950, -4620)
+rotation = 0.9
+altitude = 7000.0
+shape_number = 127
+size = 170.0
+
+[node name="Ember" parent="." instance=ExtResource("3")]
+position = Vector2(-4700, -3500)
+altitude = 6200.0
+title = "Ember"
+radius = 1600.0
+peak = 0.0
+shape_number = 128
+
+[node name="EmberVolcano" parent="." instance=ExtResource("16")]
+position = Vector2(-4600, -3500)
+altitude = 6200.0
+shape_number = 129
+size = 900.0
+
+[node name="EmberStoneCircle" parent="." instance=ExtResource("20")]
+position = Vector2(-5850, -3080)
+altitude = 6200.0
+shape_number = 130
+size = 150.0
+
+[node name="EmberForest" parent="." instance=ExtResource("11")]
+position = Vector2(-5600, -4300)
+altitude = 6200.0
+shape_number = 131
+size = 260.0
+
+[node name="TheOldForest" parent="." instance=ExtResource("3")]
+position = Vector2(-4900, 2700)
+altitude = 5600.0
+title = "The Old Forest"
+radius = 2000.0
+peak = 0.0
+shape_number = 132
+
+[node name="TheOldForestStoneCircle" parent="." instance=ExtResource("20")]
+position = Vector2(-4900, 2700)
+altitude = 5600.0
+shape_number = 133
+size = 170.0
+
+[node name="TheOldForestLake" parent="." instance=ExtResource("10")]
+position = Vector2(-4100, 1850)
+altitude = 5600.0
+shape_number = 134
+size = 320.0
+
+[node name="TheOldForestForest" parent="." instance=ExtResource("11")]
+position = Vector2(-5600, 2100)
+altitude = 5600.0
+shape_number = 135
+size = 560.0
+
+[node name="TheOldForestForest2" parent="." instance=ExtResource("11")]
+position = Vector2(-4200, 3050)
+altitude = 5600.0
+shape_number = 136
+size = 560.0
+
+[node name="TheOldForestForest3" parent="." instance=ExtResource("11")]
+position = Vector2(-5050, 3750)
+altitude = 5600.0
+shape_number = 137
+size = 560.0
+
+[node name="TheOldForestForest4" parent="." instance=ExtResource("11")]
+position = Vector2(-5950, 3150)
+altitude = 5600.0
+shape_number = 138
+size = 480.0
+
+[node name="TheOldForestForest5" parent="." instance=ExtResource("11")]
+position = Vector2(-4850, 1450)
+altitude = 5600.0
+shape_number = 139
+size = 430.0
+
+[node name="TheOldForestForest6" parent="." instance=ExtResource("11")]
+position = Vector2(-3600, 2550)
+altitude = 5600.0
+shape_number = 140
+size = 360.0
+
+[node name="WindmillDowns" parent="." instance=ExtResource("3")]
+position = Vector2(700, 4900)
+altitude = 6600.0
+title = "Windmill Downs"
+radius = 1600.0
+peak = 0.0
+shape_number = 141
+
+[node name="WindmillDownsLake" parent="." instance=ExtResource("10")]
+position = Vector2(350, 4650)
+rotation = 3.6
+altitude = 6600.0
+shape_number = 142
+size = 380.0
+river = true
+
+[node name="WindmillDownsVillage" parent="." instance=ExtResource("12")]
+position = Vector2(1200, 4450)
+rotation = 0.3
+altitude = 6600.0
+shape_number = 143
+size = 260.0
+
+[node name="WindmillDownsVillage2" parent="." instance=ExtResource("12")]
+position = Vector2(400, 5650)
+rotation = 1.0
+altitude = 6600.0
+shape_number = 144
+size = 220.0
+
+[node name="WindmillDownsWindmill" parent="." instance=ExtResource("18")]
+position = Vector2(1600, 5150)
+altitude = 6600.0
+shape_number = 145
+
+[node name="WindmillDownsWindmill2" parent="." instance=ExtResource("18")]
+position = Vector2(1750, 4950)
+altitude = 6600.0
+shape_number = 146
+
+[node name="WindmillDownsWindmill3" parent="." instance=ExtResource("18")]
+position = Vector2(1460, 5350)
+altitude = 6600.0
+shape_number = 147
+
+[node name="WindmillDownsWindmill4" parent="." instance=ExtResource("18")]
+position = Vector2(850, 4000)
+altitude = 6600.0
+shape_number = 148
+
+[node name="WindmillDownsWindmill5" parent="." instance=ExtResource("18")]
+position = Vector2(-100, 5500)
+altitude = 6600.0
+shape_number = 149
+
+[node name="WindmillDownsWindmill6" parent="." instance=ExtResource("18")]
+position = Vector2(1050, 5200)
+altitude = 6600.0
+shape_number = 150
+
+[node name="WindmillDownsForest" parent="." instance=ExtResource("11")]
+position = Vector2(1500, 5750)
+altitude = 6600.0
+shape_number = 151
+size = 300.0
+
+[node name="TheTemple" parent="." instance=ExtResource("3")]
+position = Vector2(7200, 3900)
+altitude = 9000.0
+title = "The Temple"
+radius = 950.0
+peak = 0.0
+shape_number = 152
+
+[node name="TheTempleTemple" parent="." instance=ExtResource("19")]
+position = Vector2(7200, 3900)
+rotation = 3.6
+altitude = 9000.0
+shape_number = 153
+size = 380.0
+
+[node name="TheTempleStoneCircle" parent="." instance=ExtResource("20")]
+position = Vector2(6640, 3480)
+altitude = 9000.0
+shape_number = 154
+size = 110.0
+
+[node name="TheTempleForest" parent="." instance=ExtResource("11")]
+position = Vector2(7620, 4460)
+altitude = 9000.0
+shape_number = 155
+size = 240.0
+
+[node name="Step1" parent="." instance=ExtResource("3")]
+position = Vector2(4700, 2300)
+altitude = 7000.0
+title = "Step 1"
+radius = 240.0
+peak = 0.0
+shape_number = 156
+
+[node name="Step1StoneCircle" parent="." instance=ExtResource("20")]
+position = Vector2(4700, 2300)
+altitude = 7000.0
+shape_number = 157
+size = 80.0
+
+[node name="Step2" parent="." instance=ExtResource("3")]
+position = Vector2(5300, 2900)
+altitude = 7500.0
+title = "Step 2"
+radius = 210.0
+peak = 0.0
+shape_number = 158
+
+[node name="Step2Lighthouse" parent="." instance=ExtResource("17")]
+position = Vector2(5300, 2900)
+altitude = 7500.0
+shape_number = 159
+size = 45.0
+
+[node name="Step3" parent="." instance=ExtResource("3")]
+position = Vector2(5800, 3300)
+altitude = 8000.0
+title = "Step 3"
+radius = 230.0
+peak = 0.0
+shape_number = 160
+
+[node name="Step3StoneCircle" parent="." instance=ExtResource("20")]
+position = Vector2(5800, 3300)
+altitude = 8000.0
+shape_number = 161
+size = 80.0
+
+[node name="Step4" parent="." instance=ExtResource("3")]
+position = Vector2(6200, 3500)
+altitude = 8500.0
+title = "Step 4"
+radius = 190.0
+peak = 0.0
+shape_number = 162
+
+[node name="Step4Lighthouse" parent="." instance=ExtResource("17")]
+position = Vector2(6200, 3500)
+altitude = 8500.0
+shape_number = 163
+size = 45.0
+
+[node name="TheColossus" parent="." instance=ExtResource("3")]
+position = Vector2(9400, -4600)
+altitude = 6800.0
+title = "The Colossus"
+radius = 560.0
+peak = 0.0
+shape_number = 164
+
+[node name="TheColossusStatue" parent="." instance=ExtResource("21")]
+position = Vector2(9400, -4600)
+rotation = 2.6
+altitude = 6800.0
+shape_number = 165
+size = 190.0
+
+[node name="TheColossusForest" parent="." instance=ExtResource("11")]
+position = Vector2(9150, -4300)
+altitude = 6800.0
+shape_number = 166
+size = 150.0
+
+[node name="LanternRock" parent="." instance=ExtResource("3")]
+position = Vector2(8000, 1100)
+altitude = 5400.0
+title = "Lantern Rock"
+radius = 360.0
+peak = 0.0
+shape_number = 167
+
+[node name="LanternRockLighthouse" parent="." instance=ExtResource("17")]
+position = Vector2(8060, 1100)
+altitude = 5400.0
+shape_number = 168
+size = 95.0
+
+[node name="TwinPeaks" parent="." instance=ExtResource("3")]
+position = Vector2(-1900, -9000)
+altitude = 7800.0
+title = "Twin Peaks"
+radius = 1900.0
+peak = 0.0
+shape_number = 169
+
+[node name="TwinPeaksMountain" parent="." instance=ExtResource("15")]
+position = Vector2(-2720, -9150)
+altitude = 7800.0
+shape_number = 170
+size = 780.0
+
+[node name="TwinPeaksMountain2" parent="." instance=ExtResource("15")]
+position = Vector2(-1050, -9350)
+altitude = 7800.0
+shape_number = 171
+size = 700.0
+
+[node name="TwinPeaksLake" parent="." instance=ExtResource("10")]
+position = Vector2(-1840, -8350)
+rotation = 1.5
+altitude = 7800.0
+shape_number = 172
+size = 430.0
+river = true
+
+[node name="TwinPeaksVillage" parent="." instance=ExtResource("12")]
+position = Vector2(-2800, -7950)
+rotation = 0.4
+altitude = 7800.0
+shape_number = 173
+size = 190.0
+
+[node name="TwinPeaksForest" parent="." instance=ExtResource("11")]
+position = Vector2(-900, -8200)
+altitude = 7800.0
+shape_number = 174
+size = 420.0
+
+[node name="Skyhold" parent="." instance=ExtResource("3")]
+position = Vector2(-2300, 900)
+altitude = 11800.0
+title = "Skyhold"
+radius = 1200.0
+peak = 0.0
+shape_number = 175
+
+[node name="SkyholdCastle" parent="." instance=ExtResource("13")]
+position = Vector2(-2150, 900)
+rotation = 1.1
+altitude = 11800.0
+shape_number = 176
+size = 430.0
+
+[node name="SkyholdMountain" parent="." instance=ExtResource("15")]
+position = Vector2(-3020, 650)
+altitude = 11800.0
+shape_number = 177
+size = 340.0
+
+[node name="SkyholdForest" parent="." instance=ExtResource("11")]
+position = Vector2(-2150, 1650)
+altitude = 11800.0
+shape_number = 178
+size = 300.0
+
+[node name="Needle1" parent="." instance=ExtResource("3")]
+position = Vector2(-8760, -700)
+altitude = 5100.0
+title = "Needle 1"
+radius = 130.0
+peak = 520.0
+shape_number = 179
+
+[node name="Needle2" parent="." instance=ExtResource("3")]
+position = Vector2(-9287, -436)
+altitude = 5470.0
+title = "Needle 2"
+radius = 167.0
+peak = 690.0
+shape_number = 180
+
+[node name="Needle3" parent="." instance=ExtResource("3")]
+position = Vector2(-8952, -1237)
+altitude = 5840.0
+title = "Needle 3"
+radius = 204.0
+peak = 860.0
+shape_number = 181
+
+[node name="Needle4" parent="." instance=ExtResource("3")]
+position = Vector2(-8580, -152)
+altitude = 6210.0
+title = "Needle 4"
+radius = 151.0
+peak = 610.0
+shape_number = 182
+
+[node name="Needle5" parent="." instance=ExtResource("3")]
+position = Vector2(-9827, -846)
+altitude = 6580.0
+title = "Needle 5"
+radius = 188.0
+peak = 780.0
+shape_number = 183
+
+[node name="Needle6" parent="." instance=ExtResource("3")]
+position = Vector2(-8164, -1231)
+altitude = 5450.0
+title = "Needle 6"
+radius = 135.0
+peak = 530.0
+shape_number = 184
+
+[node name="Needle7" parent="." instance=ExtResource("3")]
+position = Vector2(-9296, 400)
+altitude = 5820.0
+title = "Needle 7"
+radius = 172.0
+peak = 700.0
+shape_number = 185
+
+[node name="Needle8" parent="." instance=ExtResource("3")]
+position = Vector2(-9594, -1844)
+altitude = 6190.0
+title = "Needle 8"
+radius = 209.0
+peak = 870.0
+shape_number = 186
+
+[node name="Needle9" parent="." instance=ExtResource("3")]
+position = Vector2(-7647, -205)
+altitude = 6560.0
+title = "Needle 9"
+radius = 156.0
+peak = 620.0
+shape_number = 187
+
+[node name="EastField" parent="." instance=ExtResource("2")]
+position = Vector2(8600, -1900)
+rotation = 0.6
+altitude = 5900.0
+title = "East Field"
+radius = 520.0
+peak = 0.0
+shape_number = 188
+
+[node name="EastFieldWindmill" parent="." instance=ExtResource("18")]
+position = Vector2(8930, -2230)
+altitude = 5900.0
+shape_number = 189
+
+[node name="HighField" parent="." instance=ExtResource("2")]
+position = Vector2(-2500, -5900)
+rotation = 2.2
+altitude = 7300.0
+title = "High Field"
+radius = 520.0
+peak = 140.0
+shape_number = 190
+
+[node name="WestField" parent="." instance=ExtResource("2")]
+position = Vector2(-8300, 3300)
+altitude = 6000.0
+title = "West Field"
+radius = 520.0
+peak = 0.0
+shape_number = 191
+
+[node name="WestFieldVillage" parent="." instance=ExtResource("12")]
+position = Vector2(-8300, 2940)
+altitude = 6000.0
+shape_number = 192
+size = 120.0
+
+[node name="SouthField" parent="." instance=ExtResource("2")]
+position = Vector2(4000, 5900)
+rotation = 1.2
+altitude = 7000.0
+title = "South Field"
+radius = 520.0
+peak = 120.0
+shape_number = 193
+
+[node name="TheBrokenRing" parent="." instance=ExtResource("6")]
+position = Vector2(2100, -2300)
+altitude = 8600.0
+title = "The Broken Ring"
+radius = 330.0
+peak = 0.0
+shape_number = 194
+
+[node name="OldStones" parent="." instance=ExtResource("6")]
+position = Vector2(-7400, 6100)
+altitude = 6800.0
+title = "Old Stones"
+radius = 420.0
+peak = 0.0
+shape_number = 195
+
+[node name="WarmRock" parent="." instance=ExtResource("5")]
+position = Vector2(2000, 2300)
+altitude = 6000.0
+title = "Warm Rock"
+radius = 240.0
+peak = 0.0
+shape_number = 196
+hot_vent = true
+
+[node name="SmokeHole" parent="." instance=ExtResource("5")]
+position = Vector2(-7000, -1500)
+altitude = 5600.0
+title = "Smoke Hole"
+radius = 240.0
+peak = 0.0
+shape_number = 197
+hot_vent = true
+
+[node name="Storm" parent="." instance=ExtResource("7")]
+position = Vector2(-8400, -6200)
+altitude = 7000.0
+storm_size = 1100.0
+
+[node name="Airship" parent="." instance=ExtResource("8")]
+position = Vector2(5600, 800)
+altitude = 6300.0
+high_altitude = 11500.0
+
+[node name="IronholdGunners" parent="." instance=ExtResource("9")]
+position = Vector2(1300, -5000)
+altitude = 8000.0
+enemy = "gunner"
+how_many = 2
+wakes_within = 2000.0
+
+[node name="IronholdScouts" parent="." instance=ExtResource("9")]
+position = Vector2(1700, -6200)
+altitude = 7900.0
+enemy = "scout"
+how_many = 3
+wakes_within = 2300.0
+
+[node name="EmberRocs" parent="." instance=ExtResource("9")]
+position = Vector2(-4700, -3500)
+altitude = 7400.0
+enemy = "roc"
+how_many = 2
+wakes_within = 1700.0
+
+[node name="NeedleFighters" parent="." instance=ExtResource("9")]
+position = Vector2(-9000, -700)
+altitude = 6500.0
+enemy = "fighter"
+how_many = 2
+wakes_within = 1800.0
+
+[node name="SkyholdAce" parent="." instance=ExtResource("9")]
+position = Vector2(-2300, 900)
+altitude = 13000.0
+enemy = "ace"
+how_many = 1
+wakes_within = 1800.0

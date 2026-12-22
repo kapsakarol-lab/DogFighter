@@ -1,0 +1,262 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/world_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/player_start.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/enemy_patrol.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/small_rock.tscn" id="4"]
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1")
+title = "Rock chase"
+blurb = "Three scouts in a crowded field of rocks. Flying into rock wrecks them as surely as it wrecks you."
+end_when_cleared = true
+
+[node name="PlayerStart" parent="." instance=ExtResource("2")]
+position = Vector2(-1700, 0)
+altitude = 6350.0
+
+[node name="EnemyPatrol" parent="." instance=ExtResource("3")]
+position = Vector2(900, 100)
+rotation = 3.14159
+altitude = 6400.0
+enemy = "scout"
+how_many = 3
+wakes_within = 3500.0
+
+[node name="SmallRock" parent="." instance=ExtResource("4")]
+position = Vector2(-391, -1349)
+altitude = 6369.0
+radius = 157.0
+peak = 90.0
+shape_number = 20
+
+[node name="SmallRock2" parent="." instance=ExtResource("4")]
+position = Vector2(361, -1173)
+altitude = 5875.0
+radius = 90.0
+peak = 0.0
+shape_number = 21
+
+[node name="SmallRock3" parent="." instance=ExtResource("4")]
+position = Vector2(-1187, -335)
+altitude = 6028.0
+radius = 124.0
+peak = 0.0
+shape_number = 22
+
+[node name="SmallRock4" parent="." instance=ExtResource("4")]
+position = Vector2(2814, 1022)
+altitude = 5901.0
+radius = 149.0
+peak = 260.0
+shape_number = 23
+
+[node name="SmallRock5" parent="." instance=ExtResource("4")]
+position = Vector2(2096, -945)
+altitude = 6079.0
+radius = 180.0
+peak = 180.0
+shape_number = 24
+
+[node name="SmallRock6" parent="." instance=ExtResource("4")]
+position = Vector2(1022, -759)
+altitude = 6083.0
+radius = 177.0
+peak = 260.0
+shape_number = 25
+
+[node name="SmallRock7" parent="." instance=ExtResource("4")]
+position = Vector2(-492, 1453)
+altitude = 6363.0
+radius = 131.0
+peak = 0.0
+shape_number = 26
+
+[node name="SmallRock8" parent="." instance=ExtResource("4")]
+position = Vector2(-44, 432)
+altitude = 5896.0
+radius = 159.0
+peak = 180.0
+shape_number = 27
+
+[node name="SmallRock9" parent="." instance=ExtResource("4")]
+position = Vector2(1940, 1206)
+altitude = 6157.0
+radius = 135.0
+peak = 260.0
+shape_number = 28
+
+[node name="SmallRock10" parent="." instance=ExtResource("4")]
+position = Vector2(2636, -1405)
+altitude = 6365.0
+radius = 179.0
+peak = 260.0
+shape_number = 29
+
+[node name="SmallRock11" parent="." instance=ExtResource("4")]
+position = Vector2(1348, 584)
+altitude = 5890.0
+radius = 105.0
+peak = 180.0
+shape_number = 30
+
+[node name="SmallRock12" parent="." instance=ExtResource("4")]
+position = Vector2(2772, 246)
+altitude = 6408.0
+radius = 141.0
+peak = 260.0
+shape_number = 31
+
+[node name="SmallRock13" parent="." instance=ExtResource("4")]
+position = Vector2(889, -293)
+altitude = 5921.0
+radius = 151.0
+peak = 90.0
+shape_number = 32
+
+[node name="SmallRock14" parent="." instance=ExtResource("4")]
+position = Vector2(-742, -663)
+altitude = 6073.0
+radius = 100.0
+peak = 90.0
+shape_number = 33
+
+[node name="SmallRock15" parent="." instance=ExtResource("4")]
+position = Vector2(-1282, 430)
+altitude = 6274.0
+radius = 121.0
+peak = 260.0
+shape_number = 34
+
+[node name="SmallRock16" parent="." instance=ExtResource("4")]
+position = Vector2(3187, -1035)
+altitude = 6366.0
+radius = 113.0
+peak = 0.0
+shape_number = 35
+
+[node name="SmallRock17" parent="." instance=ExtResource("4")]
+position = Vector2(1474, -761)
+altitude = 6276.0
+radius = 80.0
+peak = 180.0
+shape_number = 36
+
+[node name="SmallRock18" parent="." instance=ExtResource("4")]
+position = Vector2(172, 840)
+altitude = 5923.0
+radius = 94.0
+peak = 260.0
+shape_number = 37
+
+[node name="SmallRock19" parent="." instance=ExtResource("4")]
+position = Vector2(-1210, -922)
+altitude = 6322.0
+radius = 156.0
+peak = 260.0
+shape_number = 38
+
+[node name="SmallRock20" parent="." instance=ExtResource("4")]
+position = Vector2(2096, 392)
+altitude = 6166.0
+radius = 146.0
+peak = 90.0
+shape_number = 39
+
+[node name="SmallRock21" parent="." instance=ExtResource("4")]
+position = Vector2(-666, -139)
+altitude = 6097.0
+radius = 117.0
+peak = 180.0
+shape_number = 40
+
+[node name="SmallRock22" parent="." instance=ExtResource("4")]
+position = Vector2(2711, 1546)
+altitude = 5988.0
+radius = 103.0
+peak = 0.0
+shape_number = 41
+
+[node name="SmallRock23" parent="." instance=ExtResource("4")]
+position = Vector2(429, 1507)
+altitude = 6256.0
+radius = 158.0
+peak = 180.0
+shape_number = 42
+
+[node name="SmallRock24" parent="." instance=ExtResource("4")]
+position = Vector2(1416, 1081)
+altitude = 6176.0
+radius = 139.0
+peak = 180.0
+shape_number = 43
+
+[node name="SmallRock25" parent="." instance=ExtResource("4")]
+position = Vector2(57, -1668)
+altitude = 6412.0
+radius = 144.0
+peak = 260.0
+shape_number = 44
+
+[node name="SmallRock26" parent="." instance=ExtResource("4")]
+position = Vector2(2184, -467)
+altitude = 6218.0
+radius = 136.0
+peak = 260.0
+shape_number = 45
+
+[node name="SmallRock27" parent="." instance=ExtResource("4")]
+position = Vector2(3114, -259)
+altitude = 5934.0
+radius = 178.0
+peak = 180.0
+shape_number = 46
+
+[node name="SmallRock28" parent="." instance=ExtResource("4")]
+position = Vector2(1681, -1191)
+altitude = 6442.0
+radius = 123.0
+peak = 90.0
+shape_number = 47
+
+[node name="SmallRock29" parent="." instance=ExtResource("4")]
+position = Vector2(2406, -5)
+altitude = 6110.0
+radius = 157.0
+peak = 90.0
+shape_number = 48
+
+[node name="SmallRock30" parent="." instance=ExtResource("4")]
+position = Vector2(-834, -1526)
+altitude = 6255.0
+radius = 159.0
+peak = 90.0
+shape_number = 49
+
+[node name="SmallRock31" parent="." instance=ExtResource("4")]
+position = Vector2(2217, 832)
+altitude = 6021.0
+radius = 127.0
+peak = 90.0
+shape_number = 50
+
+[node name="SmallRock32" parent="." instance=ExtResource("4")]
+position = Vector2(823, -1384)
+altitude = 6196.0
+radius = 124.0
+peak = 0.0
+shape_number = 51
+
+[node name="SmallRock33" parent="." instance=ExtResource("4")]
+position = Vector2(-1376, -1584)
+altitude = 5896.0
+radius = 162.0
+peak = 90.0
+shape_number = 52
+
+[node name="SmallRock34" parent="." instance=ExtResource("4")]
+position = Vector2(1294, -38)
+altitude = 6048.0
+radius = 127.0
+peak = 180.0
+shape_number = 53

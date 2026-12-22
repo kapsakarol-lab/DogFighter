@@ -1,0 +1,7 @@
+id,craft_id,name,notoriety,faction,min_altitude,max_altitude,weight,skill,min_group,max_group
+scout,bandit_scout,Bandit Scout,1,bandit,0,14000,10,0.25,2,4
+fighter,bandit_fighter,Bandit Fighter,2,bandit,0,30000,10,0.5,1,4
+gunner,bandit_gunner,Bandit Two-Seater,3,bandit,7000,34000,5,0.5,1,2
+ace,bandit_ace,Bandit Ace,4,bandit,9000,60000,4,0.9,1,1
+gunship,bandit_gunship,Bandit Gunship,5,bandit,10000,40000,2,0.4,1,1
+roc,giant_bird,Giant Roc,2,beast,8000,60000,5,0.6,2,4

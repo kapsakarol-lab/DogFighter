@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/world_map.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/player_start.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/storm.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/map_pieces/enemy_patrol.tscn" id="4"]
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1")
+title = "Storm crossing"
+blurb = "A fight inside a storm. Enemy markers go dead and glowing circles are where lightning will strike."
+end_when_cleared = true
+
+[node name="PlayerStart" parent="." instance=ExtResource("2")]
+position = Vector2(-1700, 0)
+altitude = 7000.0
+
+[node name="Storm" parent="." instance=ExtResource("3")]
+position = Vector2(0, 0)
+altitude = 7000.0
+storm_size = 1300.0
+
+[node name="EnemyPatrol" parent="." instance=ExtResource("4")]
+position = Vector2(300, 0)
+rotation = 3.14159
+altitude = 7050.0
+enemy = "fighter"
+how_many = 2
+wakes_within = 3500.0
